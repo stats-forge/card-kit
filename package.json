@@ -60,7 +60,7 @@
     "@marcalexiei/oxlint-config": "1.10.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "8.0.0",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@uppercod/css-to-object": "1.1.1",
     "@vitest/coverage-v8": "5.1.2",
     "jsdom": "31.0.1",
