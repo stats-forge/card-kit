@@ -1,4 +1,5 @@
 import { baseConfig } from '@marcalexiei/oxlint-config/base';
+import { domConfig } from '@marcalexiei/oxlint-config/dom';
 import { nodeConfig } from '@marcalexiei/oxlint-config/node';
 import { typescriptConfig } from '@marcalexiei/oxlint-config/typescript';
 import { vitestConfig } from '@marcalexiei/oxlint-config/vitest';
@@ -192,6 +193,11 @@ export default defineConfig({
       rules: {
         'no-console': 'off',
       },
+    },
+    {
+      // The tests read the rendered cards through jsdom.
+      files: ['tests/**'],
+      ...domConfig,
     },
     {
       // An ambient declaration file states a module's shape; it imports nothing itself.
