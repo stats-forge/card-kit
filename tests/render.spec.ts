@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/dom';
 import { describe, expect, it } from 'vitest';
 
-import { CARD_STYLE } from '../src/brand.ts';
+import { CARD_STYLE, font } from '../src/brand.ts';
 import { HEAT_PAINT } from '../src/color.ts';
 import { el, renderMarkup } from '../src/markup/index.ts';
 import {
@@ -152,6 +152,18 @@ describe(renderError, () => {
     for (const text of document.querySelectorAll('text, tspan')) {
       expect(text).toHaveAttribute('x', x);
     }
+  });
+
+  it('should write its text in the font stack every card uses', () => {
+    draw(renderError({ message: 'Nope' }));
+
+    const css = document.querySelector('style')?.textContent ?? '';
+    expect(/\.text \{\s*font: (?<font>[^;]+);/u.exec(css)?.groups?.['font']).toBe(
+      font('semibold', 'lead'),
+    );
+    expect(/\.small \{\s*font: (?<font>[^;]+);/u.exec(css)?.groups?.['font']).toBe(
+      font('semibold', 'small'),
+    );
   });
 
   it('points a reader at this project, on its own line', () => {

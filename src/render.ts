@@ -1,4 +1,4 @@
-import { CARD_STYLE } from './brand.ts';
+import { CARD_STYLE, font } from './brand.ts';
 import type { ThemeParams } from './color.ts';
 import { HEAT_PAINT, getLightDarkColors, isPrefixedHexColor } from './color.ts';
 import { kFormatter } from './fmt.ts';
@@ -367,7 +367,32 @@ const createTextNode = ({
   );
 };
 
-const ERROR_CARD_LENGTH = 576.5;
+/** @returns The `<svg>` a card is drawn in, titled and described for a screen reader. */
+const cardSvg = (
+  {
+    width,
+    height,
+    fill,
+    title,
+    description,
+  }: { width: number; height: number; fill: string; title: string; description: string },
+  ...children: Array<Child>
+): MarkupElement =>
+  el(
+    'svg',
+    {
+      width,
+      height,
+      viewBox: `0 0 ${width} ${height}`,
+      fill,
+      xmlns: 'http://www.w3.org/2000/svg',
+      role: 'img',
+      'aria-labelledby': 'title-id desc-id',
+    },
+    el('title', { id: 'title-id' }, title),
+    el('desc', { id: 'desc-id' }, description),
+    ...children,
+  );
 
 /**
  * Renders error message on the card.
@@ -396,23 +421,15 @@ const renderError = ({
    */
   const report = reportable ? 'File an issue at https://tinyurl.com/github-stats-forge-bug' : '';
 
+  const { width, height, radius, headingY, messageY, lineHeight, reportY } = CARD_STYLE.errorCard;
+  const { x } = CARD_STYLE.padding;
+
   return renderMarkup(
-    el(
-      'svg',
-      {
-        width: ERROR_CARD_LENGTH,
-        height: 120,
-        viewBox: `0 0 ${ERROR_CARD_LENGTH} 120`,
-        fill: bgColor,
-        xmlns: 'http://www.w3.org/2000/svg',
-        role: 'img',
-        'aria-labelledby': 'title-id desc-id',
-      },
-      el('title', { id: 'title-id' }, message),
-      el('desc', { id: 'desc-id' }, secondaryMessage),
+    cardSvg(
+      { width, height, fill: bgColor, title: message, description: secondaryMessage },
       style(
-        rule('.text', { font: "600 16px 'Segoe UI', Ubuntu, Sans-Serif", fill: titleColor }),
-        rule('.small', { font: "600 12px 'Segoe UI', Ubuntu, Sans-Serif", fill: textColor }),
+        rule('.text', { font: font('semibold', 'lead'), fill: titleColor }),
+        rule('.small', { font: font('semibold', 'small'), fill: textColor }),
         rule('.gray', { fill: '#858585' }),
         darkColors &&
           atRule(
@@ -430,26 +447,22 @@ const renderError = ({
       el('rect', {
         x: 0.5,
         y: 0.5,
-        width: ERROR_CARD_LENGTH - 1,
+        width: width - 1,
         height: '99%',
-        rx: 8,
+        rx: radius,
         class: 'error-bg',
         fill: bgColor,
         stroke: borderColor,
       }),
-      el('text', { x: CARD_STYLE.padding.x, y: 45, class: 'text' }, 'Something went wrong!'),
+      el('text', { x, y: headingY, class: 'text' }, 'Something went wrong!'),
       el(
         'text',
-        { 'data-testid': 'message', x: CARD_STYLE.padding.x, y: 55, class: 'text small' },
-        el('tspan', { x: CARD_STYLE.padding.x, dy: 18 }, message),
-        el('tspan', { x: CARD_STYLE.padding.x, dy: 18, class: 'gray' }, secondaryMessage),
+        { 'data-testid': 'message', x, y: messageY, class: 'text small' },
+        el('tspan', { x, dy: lineHeight }, message),
+        el('tspan', { x, dy: lineHeight, class: 'gray' }, secondaryMessage),
       ),
       report !== '' &&
-        el(
-          'text',
-          { 'data-testid': 'report', x: CARD_STYLE.padding.x, y: 109, class: 'text small gray' },
-          report,
-        ),
+        el('text', { 'data-testid': 'report', x, y: reportY, class: 'text small gray' }, report),
     ),
   );
 };
@@ -464,6 +477,7 @@ const compactColumnWidth = (labels: Array<string>): number =>
   );
 
 export {
+  cardSvg,
   clampPrecision,
   compactColumnWidth,
   countFormatter,

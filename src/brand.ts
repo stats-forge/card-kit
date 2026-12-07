@@ -105,6 +105,20 @@ const CARD_STYLE = {
     baseline: 12.5,
   },
 
+  /** The card a failure is drawn as: a heading, the two lines of the failure, the report line. */
+  errorCard: {
+    width: 576.5,
+    height: 120,
+    radius: 8,
+    /** The heading's baseline. */
+    headingY: 45,
+    /** Where the failure's lines start, each one `lineHeight` below the last. */
+    messageY: 55,
+    lineHeight: 18,
+    /** The report line's baseline. */
+    reportY: 109,
+  },
+
   /** An icon with a count beside it: a repository's stars, its forks. */
   iconLabel: {
     /** The icon's top, which sets it on the count's baseline. */
