@@ -5,5 +5,12 @@
  *
  * @returns One string per key.
  */
-export const queryOf = (params: URLSearchParams): Record<string, string> =>
-  Object.fromEntries([...new Set(params.keys())].map((key) => [key, params.getAll(key).join(',')]));
+export const queryOf = (params: URLSearchParams): Record<string, string> => {
+  // one pass: `getAll` per key rescans the whole query, quadratic in a query a visitor writes
+  const joined = new Map<string, string>();
+  for (const [key, value] of params) {
+    const seen = joined.get(key);
+    joined.set(key, seen === undefined ? value : `${seen},${value}`);
+  }
+  return Object.fromEntries(joined);
+};
