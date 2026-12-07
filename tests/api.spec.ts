@@ -177,7 +177,16 @@ describe(cardHandlerFor, () => {
     expect(first).toBe('theme');
     expect(endpoint.PARAMS['show']).toStrictEqual({ kind: 'list', choices: ['stars', 'forks'] });
     expect(endpoint.PARAMS['locale']?.aliases?.get('kr')).toBe('ko');
+    expect(endpoint.PARAMS['card_width']?.kind).toBe('integer');
+    expect(endpoint.PARAMS['ratio']?.kind).toBe('number');
     expect(endpoint.IDENTITIES).toStrictEqual({ account: 'account' });
+  });
+});
+
+describe(intParam, () => {
+  it('refuses an integer too large to be held exactly', () => {
+    expect(z.safeParse(intParam(), '9007199254740991').success).toBe(true);
+    expect(z.safeParse(intParam(), '9007199254740993').success).toBe(false);
   });
 });
 

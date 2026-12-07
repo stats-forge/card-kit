@@ -133,38 +133,50 @@ interface NumericFormat {
 }
 
 /**
- * A pattern for a non-negative number, with nothing after it but an optional `px`.
- *
- * @returns The pattern.
- */
-const numericPattern = (digits: string, px: boolean): RegExp =>
-  new RegExp(`^${digits}${px ? '(?:px)?' : ''}$`, 'i');
-
-/**
- * A decimal number — a radius, a weight. Nothing but digits and an optional `px` is accepted:
- * `parseFloat` alone read `1e3` as 1000 and `5abc` as 5.
+ * A non-negative number written in `digits` alone, plus an optional `px`: `parseFloat` alone read
+ * `1e3` as 1000 and `5abc` as 5.
  *
  * @returns Schema yielding the number, or `undefined` when the param is absent.
  */
-const numberParam = ({ min = 0, max = Infinity, px = false }: NumericFormat = {}): z.ZodMiniType<
-  number | undefined,
-  string | undefined
-> => {
-  const pattern = numericPattern(String.raw`(?:\d+(?:\.\d*)?|\.\d+)`, px);
+const numericParam = (
+  kind: 'number' | 'integer',
+  digits: string,
+  parse: (value: string) => number,
+  /** Whether the parsed value is one the param can carry. */
+  isValid: (parsed: number) => boolean,
+  { min = 0, max = Infinity, px = false }: NumericFormat,
+): z.ZodMiniType<number | undefined, string | undefined> => {
+  const pattern = new RegExp(`^${digits}${px ? '(?:px)?' : ''}$`, 'i');
   return kinded(
-    'number',
+    kind,
     z.pipe(
       rawParam.check(
         rejects(REJECTION_MESSAGES.number, (value) => {
-          const parsed = Number.parseFloat(value);
-          // enough digits read as Infinity, which passes an unbounded `max`
-          return pattern.test(value) && Number.isFinite(parsed) && parsed >= min && parsed <= max;
+          const parsed = parse(value);
+          return pattern.test(value) && isValid(parsed) && parsed >= min && parsed <= max;
         }),
       ),
-      z.transform((value) => (value === undefined ? undefined : Number.parseFloat(value))),
+      z.transform((value) => (value === undefined ? undefined : parse(value))),
     ),
   );
 };
+
+/**
+ * A decimal number — a radius, a weight.
+ *
+ * @returns Schema yielding the number, or `undefined` when the param is absent.
+ */
+const numberParam = (
+  format: NumericFormat = {},
+): z.ZodMiniType<number | undefined, string | undefined> =>
+  // enough digits read as Infinity, which passes an unbounded `max`
+  numericParam(
+    'number',
+    String.raw`(?:\d+(?:\.\d*)?|\.\d+)`,
+    Number.parseFloat,
+    Number.isFinite,
+    format,
+  );
 
 /**
  * A whole number — a width, a count, a line height — at least 1 unless said otherwise:
@@ -172,26 +184,17 @@ const numberParam = ({ min = 0, max = Infinity, px = false }: NumericFormat = {}
  *
  * @returns Schema yielding the number, or `undefined` when the param is absent.
  */
-const intParam = ({ min = 1, max = Infinity, px = false }: NumericFormat = {}): z.ZodMiniType<
+const intParam = ({ min = 1, ...format }: NumericFormat = {}): z.ZodMiniType<
   number | undefined,
   string | undefined
-> => {
-  const pattern = numericPattern(String.raw`\d+`, px);
-  return kinded(
+> =>
+  numericParam(
     'integer',
-    z.pipe(
-      rawParam.check(
-        rejects(REJECTION_MESSAGES.number, (value) => {
-          const parsed = Number.parseInt(value, 10);
-          return (
-            pattern.test(value) && Number.isSafeInteger(parsed) && parsed >= min && parsed <= max
-          );
-        }),
-      ),
-      z.transform((value) => (value === undefined ? undefined : Number.parseInt(value, 10))),
-    ),
+    String.raw`\d+`,
+    (value) => Number.parseInt(value, 10),
+    Number.isSafeInteger,
+    { min, ...format },
   );
-};
 
 /**
  * A text param that must match a pattern, yielded unchanged.
