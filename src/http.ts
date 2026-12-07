@@ -4,7 +4,7 @@
 
 /**
  * The slice of `fetch` this library calls.
- * A host substitutes it through its config to mock, cache or proxy every request core makes.
+ * A host substitutes it through its config to mock, cache or proxy every request its cards make.
  */
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 

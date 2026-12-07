@@ -1,8 +1,8 @@
 /**
- * @file Where this package's diagnostics go: a host hands a `Logger` to `CardConfig`.
+ * @file Where diagnostics go: a host hands a package of cards a `Logger` through its config.
  */
 
-/** Receives core's diagnostics, each as `console.log` or `console.error` would. */
+/** Receives diagnostics, each as `console.log` or `console.error` would. */
 interface Logger {
   log: (...args: Array<unknown>) => void;
   error: (...args: Array<unknown>) => void;

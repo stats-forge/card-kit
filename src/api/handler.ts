@@ -85,7 +85,7 @@ const cardHandler = <TSchema extends z.ZodMiniObject, TConfig extends HandlerCon
     }
   };
 
-  // carried like a renderer's `OPTIONS`, for a host's tests and forms to read
+  // carried on the handler, for a host's tests and forms to read
   return Object.assign(handler, { IDENTITIES: identities, PARAMS });
 };
 

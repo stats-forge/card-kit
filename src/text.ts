@@ -1,5 +1,5 @@
 /** Advance of each ASCII code point, as a fraction of the font size. */
-// prettier-ignore
+// oxfmt-ignore
 const CHAR_WIDTHS = [
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   0, 0, 0, 0, 0, 0, 0, 0.2733333110809326, 0.28499999046325686,

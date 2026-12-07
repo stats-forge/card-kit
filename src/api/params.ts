@@ -230,7 +230,7 @@ const safeListParam: z.ZodMiniType<Array<string>, string | undefined> = kinded(
  * A locale the cards have translations for, offering the listed codes; an alias is accepted, not
  * offered, and resolved here so a card only ever reads a listed code. A form gets a copy of the
  * aliases, so none can change what the api accepts.
- * One wording for every endpoint: the message names the param, as the number and color rejections do.
+ * One wording for every endpoint.
  */
 const localeParam = kinded(
   { kind: 'choice', choices: AVAILABLE_LOCALES, aliases: new Map(LOCALE_ALIASES) },

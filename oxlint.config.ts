@@ -42,23 +42,11 @@ export default defineConfig({
       },
     ],
 
-    // `path` is already the name of what these functions take, so the module is imported by member.
-    'unicorn/import-style': [
-      'error',
-      { extendDefaultStyles: true, styles: { 'node:path': { named: true } } },
-    ],
-
     // A required parameter still has to be passed, so an explicit `undefined` argument is not useless.
     'unicorn/no-useless-undefined': ['error', { checkArguments: false }],
 
     // An empty string is no value: an empty query param, env var or upstream field falls back with `||`.
     'typescript/prefer-nullish-coalescing': ['error', { ignorePrimitives: { string: true } }],
-
-    // A `default` case is what covers the rest — the wakatime range is a plain `string`.
-    'typescript/switch-exhaustiveness-check': [
-      'error',
-      { allowDefaultCaseForExhaustiveSwitch: true, considerDefaultExhaustiveForUnions: true },
-    ],
 
     // ---------------------------------------------------------------------------
     // Off, each for a reason this repository owns
@@ -115,21 +103,6 @@ export default defineConfig({
 
         // The rule counts the `?.` and `??` that `noUncheckedIndexedAccess` forces.
         'vitest/no-conditional-in-test': 'off',
-
-        // The XSS suite and the top-languages card assert through a helper.
-        'vitest/expect-expect': [
-          'error',
-          {
-            assertFunctionNames: [
-              'expect',
-              'expectTypeOf',
-              'assert',
-              'assertType',
-              'expectNoScript',
-              'expectLabels',
-            ],
-          },
-        ],
       },
     },
     {
@@ -149,7 +122,7 @@ export default defineConfig({
       },
     },
     {
-      // What ships never reaches into its tests or generators, neither built nor published for it.
+      // What ships never reaches into its tests, neither built nor published for it.
       files: ['src/**'],
       rules: {
         'no-restricted-imports': [
@@ -157,16 +130,12 @@ export default defineConfig({
           {
             patterns: [
               {
-                group: ['**/tests/**', '**/e2e/**'],
+                group: ['**/tests/**'],
                 message: 'Test helpers are for tests; move what src needs into src.',
               },
               {
-                group: ['vitest', 'vitest/*', '@testing-library/*', '@playwright/test'],
+                group: ['vitest', 'vitest/*', '@testing-library/*'],
                 message: 'A test library is a dev dependency, absent wherever src runs.',
-              },
-              {
-                group: ['**/scripts/**'],
-                message: 'A generator is not built or published; src reads the file it writes.',
               },
             ],
           },

@@ -22,8 +22,7 @@
     // Written out rather than `:semanticCommitTypeAll(build)`,
     // which loses to `:semanticPrefixFixDepsChoreOthers` inside `config:recommended`.
     { matchPackageNames: ['*'], semanticCommitType: 'build' },
-    // Catalog entries are not `devDependencies`.
-    { matchDepTypes: ['devDependencies', 'pnpm.catalog.default'], semanticCommitScope: 'deps-dev' },
+    { matchDepTypes: ['devDependencies'], semanticCommitScope: 'deps-dev' },
     { matchManagers: ['github-actions'], semanticCommitType: 'ci' },
 
     // The workflow runs daily; a day-wide window absorbs GitHub's delay on a scheduled run.
@@ -44,7 +43,7 @@
 
     // Automerged behind `CI OK`: neither reaches the published output.
     {
-      matchDepTypes: ['devDependencies', 'pnpm.catalog.default'],
+      matchDepTypes: ['devDependencies'],
       matchUpdateTypes: ['minor', 'patch', 'pin', 'digest'],
       automerge: true,
     },
