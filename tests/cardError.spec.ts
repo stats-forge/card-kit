@@ -1,42 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { CardError, registerFailures } from '../src/error.ts';
-import type { Failure } from '../src/error.ts';
 
-const TEST_FAILURES = {
-  test_gone: (): Failure => ({ code: 'not_found', message: 'Gone' }),
-  test_down: ({ host }: { host: string }): Failure => ({
-    code: 'upstream',
-    retryable: true,
-    message: `${host} is down`,
-  }),
-  test_unregistered: (): Failure => ({ code: 'upstream', message: 'Never registered' }),
-};
-
-type TestFailures = typeof TEST_FAILURES;
-
-declare module '../src/error.ts' {
-  // oxlint-disable-next-line typescript/no-empty-object-type -- the augmentation under test
-  interface Failures extends TestFailures {}
-}
+import { TEST_FAILURES } from './_failures.ts';
 
 beforeAll(() => {
   const { test_unregistered: _unregistered, ...registered } = TEST_FAILURES;
   registerFailures(registered);
 });
-
-// never called: `tsc` checks the expectations inside
-const typed = (): CardError => {
-  // @ts-expect-error `not_allowed` needs the param it refused
-  CardError.because('not_allowed');
-  // @ts-expect-error `test_gone` is worded without data
-  CardError.because('test_gone', {});
-  // @ts-expect-error no table declares it
-  CardError.because('never_declared');
-  CardError.because('test_down', { host: 'registry' });
-  // @ts-expect-error only the class builds one
-  return new CardError('Nope', { code: 'upstream' });
-};
 
 describe('CardError.because', () => {
   it('words a failure from the data its reason needs', () => {
@@ -45,10 +16,6 @@ describe('CardError.because', () => {
       param: 'username',
       reason: 'not_allowed',
     });
-  });
-
-  it('takes data exactly where a reason needs it', () => {
-    expect(typed).toBeTypeOf('function');
   });
 
   it('words a registered failure', () => {

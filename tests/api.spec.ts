@@ -13,6 +13,7 @@ import {
   intParam,
   listParam,
   numberParam,
+  parseThemeParams,
   readBoolean,
   resolveEmpty,
   safeListParam,
@@ -217,5 +218,35 @@ describe(readBoolean, () => {
     ['maybe', undefined],
   ])('reads %j as %j', (value, expected) => {
     expect(readBoolean(value)).toBe(expected);
+  });
+});
+
+/**
+ * @returns The theme the schema yields, or the param it rejected.
+ */
+const parsedTheme = (theme: string): string | undefined => {
+  try {
+    return parseThemeParams({ theme }).theme;
+  } catch (error) {
+    return error instanceof CardError ? `rejected ${String(error.param)}` : undefined;
+  }
+};
+
+describe(parseThemeParams, () => {
+  it('should accept one name or a pair, in the table spelling', () => {
+    expect(parsedTheme('Ember_Light')).toBe('ember_light');
+    expect(parsedTheme('BRASS_LIGHT, magma_dark')).toBe('brass_light,magma_dark');
+  });
+
+  it('should reject an unknown name, or more than two', () => {
+    expect(parsedTheme('ember')).toBe('rejected theme');
+    expect(parsedTheme('ember_light,nope')).toBe('rejected theme');
+    expect(parsedTheme('ember_light,cobalt_dark,brass_dark')).toBe('rejected theme');
+  });
+
+  it('should pick only the theme off a query', () => {
+    expect(
+      parseThemeParams({ theme: 'ember_dark', title_color: 'fff', username: 'x' }),
+    ).toStrictEqual({ theme: 'ember_dark' });
   });
 });

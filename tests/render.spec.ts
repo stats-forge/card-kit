@@ -5,6 +5,7 @@ import { CARD_STYLE, font } from '../src/brand.ts';
 import { HEAT_PAINT } from '../src/color.ts';
 import { el, renderMarkup } from '../src/markup/index.ts';
 import {
+  compactColumnWidth,
   createLanguageNode,
   createProgressNode,
   createTextNode,
@@ -14,81 +15,10 @@ import {
   renderError,
 } from '../src/render.ts';
 import type { NumberFormat } from '../src/render.ts';
-import { splitWrappedText, wrapTextMultiline } from '../src/text.ts';
+import { measureText } from '../src/text.ts';
 import { themes } from '../src/themes/index.ts';
 
 import { draw, exactly } from './_card.ts';
-
-describe(splitWrappedText, () => {
-  it('should return an empty array for empty text', () => {
-    expect(splitWrappedText('', 10, 200)).toStrictEqual([]);
-  });
-
-  it('should split a two-word string across lines', () => {
-    expect(splitWrappedText('hello world', 10, 25)).toStrictEqual(['hello', 'world']);
-  });
-
-  it('should split a word wider than maxWidth', () => {
-    expect(splitWrappedText('aaaa', 10, 15)).toStrictEqual(['aa', 'aa']);
-  });
-
-  it('should handle mix of short and long words', () => {
-    expect(splitWrappedText('short looooong', 10, 40)).toStrictEqual(['short', 'looooon', 'g']);
-  });
-
-  it('should handle complex whitespace characters', () => {
-    expect(splitWrappedText('One         two three', 10, 25)).toStrictEqual([
-      'One',
-      '     ',
-      '  ',
-      'two',
-      'three',
-    ]);
-  });
-
-  it('trailing spaces should not cause line breaks', () => {
-    expect(splitWrappedText('hi hi ', 10, 12)).toStrictEqual(['hi', 'hi']);
-  });
-
-  it('should wrap a long unbroken word in time linear in its length', () => {
-    // quadratic, 128K characters took over ten seconds; a description is upstream's to make long
-    const started = performance.now();
-    const lines = splitWrappedText('a'.repeat(128 * 1024), 14, 300);
-
-    expect(lines.join('')).toHaveLength(128 * 1024);
-    expect(performance.now() - started).toBeLessThan(1000);
-  });
-});
-
-describe(wrapTextMultiline, () => {
-  it('should not wrap small texts', () => {
-    expect(wrapTextMultiline('Small text should not wrap', 130, 11, 3)).toStrictEqual([
-      'Small text should not wrap',
-    ]);
-  });
-
-  it('should wrap large texts', () => {
-    const multiLineText = wrapTextMultiline('Hello world long long long text', 130, 11, 3);
-    expect(multiLineText).toStrictEqual(['Hello world long long', 'long text']);
-  });
-
-  it('should wrap large texts and limit max lines', () => {
-    const multiLineText = wrapTextMultiline('Hello world long long long text', 53, 11, 2);
-    expect(multiLineText).toStrictEqual(['Hello', 'world long...']);
-  });
-
-  it('should handle chinese characters', () => {
-    const multiLineText = wrapTextMultiline(
-      '专门为刚开始刷题的同学准备的算法基地，没有最细只有更细，立志用动画将晦涩难懂的算法说的通俗易懂！',
-      130,
-      11,
-      3,
-    );
-    expect(multiLineText).toHaveLength(3);
-    // Plain characters: the escaping happens when the line is serialized into the card.
-    expect(multiLineText[0]).toHaveLength(11);
-  });
-});
 
 /** @returns A 300px bar at `progress`, asked for its tip, inside an `<svg>`. */
 const tipped = (progress: number): string =>
@@ -259,18 +189,19 @@ describe(countFormatter, () => {
   });
 });
 
+const text = {
+  icon: undefined,
+  label: 'Stars',
+  value: 3,
+  id: 'stars',
+  index: 0,
+  showIcons: false,
+  bold: false,
+  formatValue: String,
+};
+
 describe('the node builders', () => {
   const progress = { x: 0, y: 0, width: 200, progress: 40, delay: 0 };
-  const text = {
-    icon: undefined,
-    label: 'Stars',
-    value: 3,
-    id: 'stars',
-    index: 0,
-    showIcons: false,
-    bold: false,
-    formatValue: String,
-  };
 
   // each value lands in an attribute, so anything else would be written into the SVG as is
   it.each([
@@ -295,5 +226,39 @@ describe('the node builders', () => {
     },
   ])('refuses an invalid $what', ({ what, build }) => {
     expect(build).toThrow(`Invalid ${what}: `);
+  });
+});
+
+describe(iconWithLabel, () => {
+  it.each([0, -1])('draws nothing for a count of %i', (label) => {
+    expect(iconWithLabel(undefined, label, 'stars', 16)).toBeUndefined();
+  });
+
+  it('draws a label given as text, whatever it reads', () => {
+    draw(`<svg>${renderMarkup(el('g', {}, iconWithLabel(undefined, '0', 'stars', 16)))}</svg>`);
+
+    expect(screen.getByTestId('stars')).toHaveTextContent(exactly('0'));
+  });
+});
+
+describe(compactColumnWidth, () => {
+  it('is as wide as its widest label, past the dot', () => {
+    expect(compactColumnWidth([])).toBe(0);
+    expect(compactColumnWidth(['Go', 'TypeScript'])).toBe(
+      CARD_STYLE.compactList.labelX + measureText('TypeScript', CARD_STYLE.fontSize.micro),
+    );
+  });
+});
+
+describe(createTextNode, () => {
+  const row = { ...text, formatValue: countFormatter({}) };
+
+  it.each([
+    [1234, '1.2k'],
+    ['1234', '1234'],
+  ])('writes a count through its formatter, and text as given (%j)', (value, written) => {
+    draw(`<svg>${renderMarkup(createTextNode({ ...row, value }))}</svg>`);
+
+    expect(screen.getByTestId('stars')).toHaveTextContent(exactly(written));
   });
 });
