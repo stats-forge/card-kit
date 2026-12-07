@@ -349,7 +349,9 @@ describe(Card, () => {
 
   it.each([
     { what: 'a border radius that is not a number', init: { border_radius: Number.NaN } },
-    { what: 'a title color', colors: { heat: ['red', 'red', 'red'] as [string, string, string] } },
+    { what: 'a heat stop', colors: { heat: ['red', 'red', 'red'] as [string, string, string] } },
+    { what: 'a title color', colors: { titleColor: 'red' } },
+    { what: 'an icon color', colors: { iconColor: 'red' } },
     { what: 'a border color', colors: { borderColor: 'red' } },
     { what: 'a background color', colors: { bgColor: 'red' } },
   ])('refuses to draw $what it cannot write', ({ init, colors }) => {
@@ -357,6 +359,13 @@ describe(Card, () => {
     const card = blank({ ...init, colors: { light: { ...light, ...colors }, dark: null } });
 
     expect(() => card.render(``)).toThrow(/^Invalid /u);
+  });
+
+  it('refuses a dark color it cannot write, as it does a light one', () => {
+    const dark = { ...getCardColors('ember_dark'), bgColor: 'red}</style>' };
+    const card = blank({ colors: { light: getCardColors('ember_light'), dark } });
+
+    expect(() => card.render(``)).toThrow('Invalid background color: "red}</style>"');
   });
 
   it('names the heat stop it cannot write, not the one beside it', () => {
