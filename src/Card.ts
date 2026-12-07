@@ -11,8 +11,6 @@ import { measureText } from './text.ts';
  */
 type CardCSSBuilder = (colors: CardColors) => Array<CssChild>;
 
-/** How far the title sits right of the icon before it. */
-const TITLE_ICON_GAP = 25;
 /** Below this a shrunk title stops being readable, so a card narrower still crops it. */
 const TITLE_MIN_FONT_SIZE = CARD_STYLE.fontSize.title / 2;
 
@@ -22,7 +20,7 @@ const titleWidth = (title: string): number =>
 
 /** @returns What a title room leaves on a card of `width`, beside an icon if it has one. */
 const titleRoom = (width: number, withIcon: boolean): number =>
-  width - CARD_STYLE.padding.x * 2 - (withIcon ? TITLE_ICON_GAP : 0);
+  width - CARD_STYLE.padding.x * 2 - (withIcon ? CARD_STYLE.title.iconGap : 0);
 
 /**
  * Shrunk rather than cut, so a long name or translation is still read whole; a smaller font,
@@ -252,7 +250,7 @@ class Card {
   constructor({
     width = 100,
     height = 100,
-    border_radius = 14,
+    border_radius = CARD_STYLE.borderRadius,
     colors = { light: getCardColors(), dark: null },
     title,
     titlePrefixIcon,
@@ -291,7 +289,7 @@ class Card {
     const withIcon = Boolean(this.titlePrefixIcon);
     const drawn = (this.#titleWidth * titleSize) / CARD_STYLE.fontSize.title;
     const trailWidth = Math.min(
-      (withIcon ? TITLE_ICON_GAP : 0) +
+      (withIcon ? CARD_STYLE.title.iconGap : 0) +
         Math.min(drawn, titleRoom(this.width, withIcon)) +
         CARD_STYLE.accent.overrun,
       this.width - this.paddingX * 2,
@@ -311,7 +309,7 @@ class Card {
               {
                 class: 'title-icon',
                 x: 0,
-                y: -13,
+                y: CARD_STYLE.title.iconY,
                 viewBox: '0 0 16 16',
                 version: '1.1',
                 width: 16,
@@ -330,7 +328,7 @@ class Card {
             this.title,
           ),
         ],
-        gap: TITLE_ICON_GAP,
+        gap: CARD_STYLE.title.iconGap,
       }),
       el('rect', {
         'data-testid': 'title-accent',
@@ -377,7 +375,7 @@ class Card {
       return el('path', {
         'data-testid': 'title-band',
         d: `M0.5 ${0.5 + r}a${r} ${r} 0 0 1 ${r} ${-r}h${innerWidth - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${height - r - 0.5}h${-innerWidth}z`,
-        fill: `url(#${HEAT_ID.band})`,
+        fill: HEAT_PAINT.band,
       });
     }
 
@@ -386,7 +384,7 @@ class Card {
     return el('path', {
       'data-testid': 'title-band',
       d: `M${0.5 + inset} ${height}A${r} ${r} 0 0 1 ${0.5 + r} 0.5h${innerWidth - 2 * r}A${r} ${r} 0 0 1 ${0.5 + innerWidth - inset} ${height}z`,
-      fill: `url(#${HEAT_ID.band})`,
+      fill: HEAT_PAINT.band,
     });
   }
 
@@ -496,7 +494,7 @@ class Card {
         el('rect', {
           'data-testid': 'card-glow',
           ...cardShape,
-          fill: `url(#${HEAT_ID.glow})`,
+          fill: HEAT_PAINT.glow,
         }),
         !this.hideTitle && this.renderTitleBand(),
         !this.hideTitle && this.renderTitle(shrunk ?? CARD_STYLE.fontSize.title),

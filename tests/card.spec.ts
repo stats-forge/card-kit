@@ -65,7 +65,7 @@ describe(Card, () => {
   });
 
   it.each([
-    { icon: true, room: 300 - 2 * CARD_STYLE.padding.x - 25 },
+    { icon: true, room: 300 - 2 * CARD_STYLE.padding.x - CARD_STYLE.title.iconGap },
     { icon: false, room: 300 - 2 * CARD_STYLE.padding.x },
   ])(
     'should shrink a title too long for the card to fill its room (icon $icon)',
@@ -82,10 +82,12 @@ describe(Card, () => {
       expect(screen.getByTestId('header')).not.toHaveAttribute('style');
       const [size = 0, firefox] = headerSizes();
       // The semibold header draws about a tenth wider than `measureText`'s regular widths.
-      expect(measureText(title, size) * 1.1).toBeLessThanOrEqual(room);
-      expect(measureText(title, size + 0.1) * 1.1).toBeGreaterThan(room);
+      expect(measureText(title, size) * CARD_STYLE.semiboldInk).toBeLessThanOrEqual(room);
+      expect(measureText(title, size + 0.1) * CARD_STYLE.semiboldInk).toBeGreaterThan(room);
       // Firefox lays the title out wider, so it keeps the ratio its own 15.5px has to 18px.
-      expect(firefox).toBe(Math.floor((size * 15.5 * 10) / 18) / 10);
+      expect(firefox).toBe(
+        Math.floor((size * CARD_STYLE.titleFirefoxSize * 10) / CARD_STYLE.fontSize.title) / 10,
+      );
     },
   );
 
@@ -106,7 +108,11 @@ describe(Card, () => {
   it('should count a title as fitting while it shrinks no further than 16px', () => {
     const title = 'Most Used Languages';
     // padding on both sides, the icon's column, then the semibold width at 16px
-    const at16 = 2 * CARD_STYLE.padding.x + 25 + (measureText(title, 18) * 1.1 * 16) / 18;
+    const { title: size, lead } = CARD_STYLE.fontSize;
+    const at16 =
+      2 * CARD_STYLE.padding.x +
+      CARD_STYLE.title.iconGap +
+      (measureText(title, size) * CARD_STYLE.semiboldInk * lead) / size;
 
     expect(titleFits(title, Math.ceil(at16) + 1)).toBe(true);
     expect(titleFits(title, Math.floor(at16) - 1)).toBe(false);
@@ -130,7 +136,10 @@ describe(Card, () => {
   it('should run the trail from under the icon to past the title, inside the card', () => {
     const title = 'Short';
     draw(blank({ width: 400, title, titlePrefixIcon: icons.repo }).render(``));
-    const expected = 25 + measureText(title, 18) * 1.1 + 24;
+    const expected =
+      CARD_STYLE.title.iconGap +
+      measureText(title, CARD_STYLE.fontSize.title) * CARD_STYLE.semiboldInk +
+      CARD_STYLE.accent.overrun;
     expect(screen.getByTestId('title-accent')).toHaveAttribute(
       'width',
       String(Math.round(expected * 10) / 10),

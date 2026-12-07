@@ -66,8 +66,18 @@ const createLanguageNode = (langName: string, langColor: string): MarkupElement 
   return el(
     'g',
     { 'data-testid': 'primary-lang' },
-    el('circle', { 'data-testid': 'lang-color', cx: 0, cy: -5, r: 6, fill: langColor }),
-    el('text', { 'data-testid': 'lang-name', class: 'gray', x: 15 }, langName),
+    el('circle', {
+      'data-testid': 'lang-color',
+      cx: 0,
+      cy: CARD_STYLE.language.dotY,
+      r: CARD_STYLE.language.dotRadius,
+      fill: langColor,
+    }),
+    el(
+      'text',
+      { 'data-testid': 'lang-name', class: 'gray', x: CARD_STYLE.language.labelX },
+      langName,
+    ),
   );
 };
 
@@ -194,7 +204,7 @@ const iconWithLabel = (
         'svg',
         {
           class: 'icon',
-          y: -12,
+          y: CARD_STYLE.iconLabel.iconY,
           viewBox: '0 0 16 16',
           version: '1.1',
           width: iconSize,
@@ -204,7 +214,7 @@ const iconWithLabel = (
       ),
       el('text', { 'data-testid': testid, class: 'gray' }, String(label)),
     ],
-    gap: 20,
+    gap: CARD_STYLE.iconLabel.gap,
   });
 };
 
@@ -272,7 +282,7 @@ const createTextNode = ({
   labelBold = bold,
   formatValue,
   link,
-  labelXOffset = 25,
+  labelXOffset = CARD_STYLE.statRow.labelX,
 }: {
   icon: Child;
   label: string;
@@ -305,7 +315,9 @@ const createTextNode = ({
   const staggerDelay = 120 + index * 40;
   const boldClass = bold ? 'bold' : 'not_bold';
   const labelBoldClass = labelBold ? 'bold' : 'not_bold';
-  const valueX = (showIcons ? 140 : 120) + (bold ? 5 : 0);
+  const valueX =
+    (showIcons ? CARD_STYLE.statRow.valueXWithIcon : CARD_STYLE.statRow.valueX) +
+    (bold ? CARD_STYLE.statRow.boldValueShift : 0);
   const unit = unitSymbol ? ` ${unitSymbol}` : '';
 
   const content = [
@@ -324,7 +336,11 @@ const createTextNode = ({
       ),
     el(
       'text',
-      { class: `stat ${labelBoldClass}`, x: showIcons ? labelXOffset : undefined, y: 12.5 },
+      {
+        class: `stat ${labelBoldClass}`,
+        x: showIcons ? labelXOffset : undefined,
+        y: CARD_STYLE.statRow.baseline,
+      },
       `${label}:`,
     ),
     el(
@@ -333,7 +349,7 @@ const createTextNode = ({
         class: `stat ${boldClass}`,
         x: valueAnchorX ?? valueX,
         'text-anchor': valueAnchorX === undefined ? undefined : 'end',
-        y: 12.5,
+        y: CARD_STYLE.statRow.baseline,
         'data-testid': id,
       },
       `${drawnValue}${unit}`,

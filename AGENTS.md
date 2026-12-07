@@ -76,7 +76,7 @@ date range or a rate-limited token pool is the consumer's.
 
 - **`brand.ts` owns how a card looks**: a card writing its own `font`, pixel size or weight is
   drifting. Every measure is a `CARD_STYLE` entry, read by dot.
-- **`Card` defines the heat once, as `url(#heat…)` paints in `HEAT_PAINT`.**
+- **`Card` defines the heat once; a card paints with it through `color.ts`'s `HEAT_PAINT`.**
 - **Text is never filled with a gradient**
   ([#386](https://github.com/stats-forge/github-stats-forge/pull/386)), and what glows is drawn
   twice through `glowingCircle`
