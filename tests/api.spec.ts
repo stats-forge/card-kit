@@ -21,6 +21,7 @@ import {
   titleParams,
 } from '../src/api/params.ts';
 import { CardError } from '../src/error.ts';
+import { themes } from '../src/themes/index.ts';
 
 type Kind = 'account' | 'package';
 
@@ -138,9 +139,11 @@ describe(cardHandlerFor, () => {
     const themed = await failureOf({ theme: 'ember_dark', card_width: 'x' });
     const unthemed = await failureOf({ theme: 'nope' });
 
-    expect(themed.content).toContain('<svg');
-    expect(unthemed.content).toContain('<svg');
-    expect(themed.content).not.toBe(unthemed.content);
+    // `ember_dark` alone carries no dark block; a rejected theme falls back to the default pair
+    expect(themed.content).toContain(`fill="#${themes.ember_dark.bg_color}"`);
+    expect(themed.content).not.toContain('prefers-color-scheme: dark');
+    expect(unthemed.content).toContain(`fill="#${themes.ember_light.bg_color}"`);
+    expect(unthemed.content).toContain('prefers-color-scheme: dark');
   });
 
   it('refuses an identity the deployment does not serve, before the render', async () => {
