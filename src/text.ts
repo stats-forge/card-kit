@@ -38,17 +38,39 @@ const CHAR_WIDTHS = [
 /** Advance of a code point the table does not cover. */
 const AVERAGE_CHAR_WIDTH = 0.5131403493881227;
 /**
- * Full-width glyphs: U+3000–U+9FFF (CJK symbols and punctuation, Hiragana, Katakana,
- * CJK Unified Ideographs incl. Extension A) plus U+FF00–U+FFEF (halfwidth and fullwidth forms).
+ * Full-width glyphs, each its own line-break opportunity: CJK symbols and punctuation, Hiragana,
+ * Katakana, CJK Unified Ideographs incl. Extension A, and the halfwidth and fullwidth forms.
+ * Korean Hangul (U+AC00–U+D7AF) is left out: Korean wraps at word boundaries in HTML.
  */
-const FULL_WIDTH_PATTERN = /[\u3000-\u9FFF\uFF00-\uFFEF]/;
+const FULL_WIDTH_RANGES = [
+  ['\u3000', '\u9FFF'],
+  ['\uFF00', '\uFFEF'],
+] as const;
+
+const FULL_WIDTH_CLASS = FULL_WIDTH_RANGES.map(([from, to]) => `${from}-${to}`).join('');
+
+// compared as numbers: comparing the characters themselves measured slower than the regex
+const FULL_WIDTH_CODE_POINTS = FULL_WIDTH_RANGES.map(
+  ([from, to]) => [from.codePointAt(0) ?? 0, to.codePointAt(0) ?? 0] as const,
+);
+
+/**
+ * The atoms a line may break between: an ASCII whitespace, a non-ASCII whitespace, one full-width
+ * glyph (browsers break between any two, punctuation or not), or a run of anything else, a word
+ * breaking only at its edges.
+ */
+const TOKEN_PATTERN = new RegExp(
+  String.raw`\s|[${FULL_WIDTH_CLASS}]|[^\s${FULL_WIDTH_CLASS}]+`,
+  'g',
+);
 
 /** @returns A character's advance, as a fraction of the font size. */
 const charWidth = (char: string): number => {
-  if (FULL_WIDTH_PATTERN.test(char)) {
+  const codePoint = char.codePointAt(0) ?? 0;
+  if (FULL_WIDTH_CODE_POINTS.some(([from, to]) => codePoint >= from && codePoint <= to)) {
     return 1;
   }
-  return CHAR_WIDTHS[char.codePointAt(0) ?? 0] ?? AVERAGE_CHAR_WIDTH;
+  return CHAR_WIDTHS[codePoint] ?? AVERAGE_CHAR_WIDTH;
 };
 
 /**
@@ -58,8 +80,13 @@ const charWidth = (char: string): number => {
  *
  * @returns Text length.
  */
-const measureText = (str: string, fontSize = 10): number =>
-  [...str].map((char) => charWidth(char)).reduce((total, width) => total + width, 0) * fontSize;
+const measureText = (str: string, fontSize = 10): number => {
+  let total = 0;
+  for (const char of str) {
+    total += charWidth(char);
+  }
+  return total * fontSize;
+};
 
 /**
  * Whether `str` fits beside `used` within `room`, summed as {@link measureText} sums it so the
@@ -96,20 +123,8 @@ const splitWrappedText = (text: string, fontSize: number, maxWidth: number): Arr
     return [];
   }
 
-  // Tokenize the text into atoms representing line-break opportunities:
-  //   - ASCII whitespace runs (collapsed/dropped at line edges per CSS rules);
-  //   - non-ASCII whitespaces
-  //   - a single CJK codepoint (browsers break between any two CJK chars,
-  //     punctuation or not, so each one is its own atom and ~1 em wide);
-  //   - a run of non-whitespace non-CJK characters (a "word" that can only
-  //     break at its boundaries, like Latin script).
-  // Korean Hangul (U+AC00–U+D7AF) is intentionally NOT in the CJK range
-  // because Korean wraps at word boundaries by default in HTML.
   // ASCII whitespace is collapsed to a single space per CSS `white-space: normal;`
-  const normalizedText = text.replaceAll(/[\t\n\r ]+/g, ' ');
-  const tokens = normalizedText.match(
-    /\s|[\u3000-\u9FFF\uFF00-\uFFEF]|[^\s\u3000-\u9FFF\uFF00-\uFFEF]+/g,
-  );
+  const tokens = text.replaceAll(/[\t\n\r ]+/g, ' ').match(TOKEN_PATTERN);
   if (!tokens) {
     return [];
   }
@@ -123,7 +138,7 @@ const splitWrappedText = (text: string, fontSize: number, maxWidth: number): Arr
 
     // iterated rather than spread, so a long token costs only the characters taken
     for (const character of token) {
-      const characterWidth = measureText(character, fontSize);
+      const characterWidth = charWidth(character) * fontSize;
       if (segment && width + characterWidth > availableWidth) {
         break;
       }
