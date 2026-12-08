@@ -41,6 +41,7 @@ describe(kFormatter, () => {
 describe(formatBytes, () => {
   it.each([
     [0, '0 B'],
+    [0.5, '0.5 B'],
     [100, '100.0 B'],
     [1024, '1.0 KB'],
     [1024 ** 2, '1.0 MB'],
@@ -50,11 +51,19 @@ describe(formatBytes, () => {
     [1024 ** 6, '1.0 EB'],
     [1234 * 1024, '1.2 MB'],
     [123.4 * 1024, '123.4 KB'],
-  ])('writes %i bytes as %s', (bytes, written) => {
+  ])('writes %s bytes as %s', (bytes, written) => {
     expect(formatBytes(bytes, 'en')).toBe(written);
   });
 
   it('writes the decimal as the locale does', () => {
     expect(formatBytes(1234 * 1024, 'it')).toBe('1,2 MB');
+  });
+
+  it.each([
+    [-1, 'Bytes must be a non-negative number'],
+    [Number.NaN, 'Bytes must be a non-negative number'],
+    [1024 ** 7, 'Bytes is too large to convert to a human-readable string'],
+  ])('refuses %s bytes', (bytes, message) => {
+    expect(() => formatBytes(bytes, 'en')).toThrow(message);
   });
 });

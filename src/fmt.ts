@@ -61,7 +61,8 @@ const kFormatter = (
  * @returns The human-readable representation of bytes.
  */
 const formatBytes = (bytes: number, locale: Locale | undefined): string => {
-  if (bytes < 0) {
+  // NaN fails `< 0`, and would otherwise be refused as too large
+  if (Number.isNaN(bytes) || bytes < 0) {
     throw new Error('Bytes must be a non-negative number');
   }
 
@@ -71,7 +72,8 @@ const formatBytes = (bytes: number, locale: Locale | undefined): string => {
 
   const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB'];
   const base = 1024;
-  const i = Math.floor(Math.log(bytes) / Math.log(base));
+  // a fraction of a byte is still bytes, not a negative unit
+  const i = Math.max(0, Math.floor(Math.log(bytes) / Math.log(base)));
 
   const unit = sizes[i];
   if (unit === undefined) {
