@@ -41,13 +41,13 @@ const kFormatter = (
   locale: Locale | undefined,
   /** Decimals, as `clampPrecision` leaves them; the abbreviation's own default when absent. */
   precision?: number,
-): string | number => {
+): string => {
   if (precision !== undefined) {
     return `${formatDecimal(num / 1000, locale, precision)}k`;
   }
 
   if (Math.abs(num) < 1000) {
-    return num;
+    return String(num);
   }
 
   return `${formatDecimal(num / 1000, locale, 0, 1)}k`;

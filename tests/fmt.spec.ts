@@ -5,9 +5,9 @@ import { formatBytes, kFormatter } from '../src/fmt.ts';
 describe(kFormatter, () => {
   it.each([
     // value, then as written by default and at 0, 1 and 2 decimals
-    [1, 1, '0k', '0.0k', '0.00k'],
-    [-1, -1, '-0k', '-0.0k', '-0.00k'],
-    [500, 500, '1k', '0.5k', '0.50k'],
+    [1, '1', '0k', '0.0k', '0.00k'],
+    [-1, '-1', '-0k', '-0.0k', '-0.00k'],
+    [500, '500', '1k', '0.5k', '0.50k'],
     [1000, '1k', '1k', '1.0k', '1.00k'],
     [1200, '1.2k', '1k', '1.2k', '1.20k'],
     [10_000, '10k', '10k', '10.0k', '10.00k'],
