@@ -38,4 +38,4 @@ const encodeHTML = (str: string): string => {
   );
 };
 
-export { encodeHTML };
+export { NOT_XML, encodeHTML };
