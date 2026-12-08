@@ -12,7 +12,7 @@ with the kit; a link names the change there holding a rule's full story.
 - **Run `pnpm validate` before handing work over**: it is every check CI runs.
 - **A change to how a card looks is checked in a consumer**: link this checkout into
   github-stats-forge (`'@stats-forge/card-kit': link:../card-kit` under `overrides` in its
-  `pnpm-workspace.yaml`, never committed) and run its `pnpm check-all`, whose `docs:cards:check`
+  `pnpm-workspace.yaml`, never committed) and run its `pnpm validate`, whose `check-cards`
   fails on any byte a card moved.
 
 ## What this is
