@@ -13,6 +13,20 @@ describe(measureText, () => {
     expect(measureText('ｱ', 12)).toBe(12);
   });
 
+  it.each(['\u3000', '\u9FFF', '\uFF00', '\uFFEF'])(
+    'draws %j, at the edge of a full-width range, one em wide',
+    (glyph) => {
+      expect(measureText(glyph, 12)).toBe(12);
+    },
+  );
+
+  it.each(['\u2FFF', '\uA000', '\uFEFF', '\uFFF0'])(
+    'draws %j, just past a full-width range, at its own advance',
+    (glyph) => {
+      expect(measureText(glyph, 12)).toBeLessThan(12);
+    },
+  );
+
   it('counts a character outside the table at the average advance, once per code point', () => {
     expect(measureText('😀', 10)).toBe(measureText('é', 10));
   });

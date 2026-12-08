@@ -43,16 +43,13 @@ const AVERAGE_CHAR_WIDTH = 0.5131403493881227;
  * Korean Hangul (U+AC00–U+D7AF) is left out: Korean wraps at word boundaries in HTML.
  */
 const FULL_WIDTH_RANGES = [
-  ['\u3000', '\u9FFF'],
-  ['\uFF00', '\uFFEF'],
+  [0x3000, 0x9fff],
+  [0xff00, 0xffef],
 ] as const;
 
-const FULL_WIDTH_CLASS = FULL_WIDTH_RANGES.map(([from, to]) => `${from}-${to}`).join('');
-
-// compared as numbers: comparing the characters themselves measured slower than the regex
-const FULL_WIDTH_CODE_POINTS = FULL_WIDTH_RANGES.map(
-  ([from, to]) => [from.codePointAt(0) ?? 0, to.codePointAt(0) ?? 0] as const,
-);
+const FULL_WIDTH_CLASS = FULL_WIDTH_RANGES.map(
+  ([from, to]) => `${String.fromCodePoint(from)}-${String.fromCodePoint(to)}`,
+).join('');
 
 /**
  * The atoms a line may break between: an ASCII whitespace, a non-ASCII whitespace, one full-width
@@ -67,7 +64,7 @@ const TOKEN_PATTERN = new RegExp(
 /** @returns A character's advance, as a fraction of the font size. */
 const charWidth = (char: string): number => {
   const codePoint = char.codePointAt(0) ?? 0;
-  if (FULL_WIDTH_CODE_POINTS.some(([from, to]) => codePoint >= from && codePoint <= to)) {
+  if (FULL_WIDTH_RANGES.some(([from, to]) => codePoint >= from && codePoint <= to)) {
     return 1;
   }
   return CHAR_WIDTHS[codePoint] ?? AVERAGE_CHAR_WIDTH;
