@@ -3,7 +3,7 @@ import { HEAT_ID, HEAT_PAINT, getCardColors, isPrefixedHexColor } from './color.
 import type { CardColors } from './color.ts';
 import type { Child, CssChild, MarkupElement } from './markup/index.ts';
 import { atRule, changedBy, cssComment, el, renderMarkup, rule, style } from './markup/index.ts';
-import { flexLayout } from './render.ts';
+import { cardSvg, flexLayout } from './render.ts';
 import { measureText } from './text.ts';
 
 /**
@@ -443,19 +443,14 @@ class Card {
     };
 
     return renderMarkup(
-      el(
-        'svg',
+      cardSvg(
         {
           width: this.width,
           height: this.height,
-          viewBox: `0 0 ${this.width} ${this.height}`,
           fill: 'none',
-          xmlns: 'http://www.w3.org/2000/svg',
-          role: 'img',
-          'aria-labelledby': 'title-id desc-id',
+          title: this.a11yTitle,
+          description: this.a11yDesc,
         },
-        el('title', { id: 'title-id' }, this.a11yTitle),
-        el('desc', { id: 'desc-id' }, this.a11yDesc),
         style(
           rule('.header', {
             font: font('semibold', 'title'),
