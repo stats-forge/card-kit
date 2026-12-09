@@ -11,7 +11,7 @@ export default defineConfig({
       // every source file, so one no test imports counts as uncovered rather than unseen
       include: ['src/**/*.ts'],
       // floors just under what the suite reaches, so a drop fails CI
-      thresholds: { lines: 96, statements: 96, functions: 97, branches: 86 },
+      thresholds: { lines: 98, statements: 98, functions: 99, branches: 90 },
     },
   },
 });

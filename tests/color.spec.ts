@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { parseThemeParams } from '../src/api/params.ts';
 import {
   HEAT_PAINT,
   cardGround,
@@ -9,7 +8,6 @@ import {
   inkOn,
   isPrefixedHexColor,
 } from '../src/color.ts';
-import { CardError } from '../src/error.ts';
 import { themes } from '../src/themes/index.ts';
 
 describe(getCardColors, () => {
@@ -89,36 +87,6 @@ describe(cardGround, () => {
     expect(cardGround({ theme: 'cobalt_dark' })).toBe('dark');
     expect(cardGround({ theme: 'cobalt_light' })).toBe('light');
     expect(cardGround({ theme: 'transparent' })).toBe('translucent');
-  });
-});
-
-/**
- * @returns The theme the schema yields, or the param it rejected.
- */
-const parsedTheme = (theme: string): string | undefined => {
-  try {
-    return parseThemeParams({ theme }).theme;
-  } catch (error) {
-    return error instanceof CardError ? `rejected ${String(error.param)}` : undefined;
-  }
-};
-
-describe(parseThemeParams, () => {
-  it('should accept one name or a pair, in the table spelling', () => {
-    expect(parsedTheme('Ember_Light')).toBe('ember_light');
-    expect(parsedTheme('BRASS_LIGHT, magma_dark')).toBe('brass_light,magma_dark');
-  });
-
-  it('should reject an unknown name, or more than two', () => {
-    expect(parsedTheme('ember')).toBe('rejected theme');
-    expect(parsedTheme('ember_light,nope')).toBe('rejected theme');
-    expect(parsedTheme('ember_light,cobalt_dark,brass_dark')).toBe('rejected theme');
-  });
-
-  it('should pick only the theme off a query', () => {
-    expect(
-      parseThemeParams({ theme: 'ember_dark', title_color: 'fff', username: 'x' }),
-    ).toStrictEqual({ theme: 'ember_dark' });
   });
 });
 

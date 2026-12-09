@@ -175,8 +175,8 @@ export default defineConfig({
       },
     },
     {
-      // Registering the jest-dom matchers is what this import is for.
-      files: ['tests/_setup.ts'],
+      // Each imports for its side effect: the jest-dom matchers, the failures under test.
+      files: ['tests/_setup.ts', 'tests/cardError.spec-d.ts'],
       rules: {
         'import/no-unassigned-import': 'off',
       },
