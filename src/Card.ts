@@ -28,10 +28,9 @@ const titleRoom = (width: number, withIcon: boolean): number =>
  * Shrunk rather than cut, so a long name or translation is still read whole; a smaller font,
  * unlike `textLength`, cannot stretch a title the estimate overrated.
  *
- * @returns The px size a title too wide for `room` is drawn at, or `undefined` when it fits.
+ * @returns The px size a title `width` wide is drawn at in `room`, or `undefined` when it fits.
  */
-const shrunkTitleSize = (title: string, room: number): number | undefined => {
-  const width = titleWidth(title);
+const shrunkTitleSize = (width: number, room: number): number | undefined => {
   if (width <= room) {
     return undefined;
   }
@@ -48,7 +47,7 @@ const shrunkTitleSize = (title: string, room: number): number | undefined => {
  * @returns Whether `title` fits a card of `width`, beside the icon, at the lead size or larger.
  */
 const titleFits = (title: string, width: number): boolean =>
-  (shrunkTitleSize(title, titleRoom(width, true)) ?? CARD_STYLE.fontSize.title) >=
+  (shrunkTitleSize(titleWidth(title), titleRoom(width, true)) ?? CARD_STYLE.fontSize.title) >=
   CARD_STYLE.fontSize.lead;
 
 /** Stops every animation, whether the reader asked or the card did. */
@@ -247,6 +246,8 @@ class Card {
   readonly burns: boolean;
   readonly a11yTitle: string;
   readonly a11yDesc: string;
+  /** Measured once: the render sizes the title by it and the trail runs to it. */
+  readonly #titleWidth: number;
 
   constructor({
     width = 100,
@@ -275,6 +276,7 @@ class Card {
     this.burns = burns;
     this.a11yTitle = accessibleTitle;
     this.a11yDesc = description;
+    this.#titleWidth = titleWidth(title);
     this.css = css(colors.light);
     this.darkCss = colors.dark ? changedBy(this.css, css(colors.dark)) : [];
   }
@@ -287,7 +289,7 @@ class Card {
    */
   renderTitle(titleSize: number): MarkupElement {
     const withIcon = Boolean(this.titlePrefixIcon);
-    const drawn = (titleWidth(this.title) * titleSize) / CARD_STYLE.fontSize.title;
+    const drawn = (this.#titleWidth * titleSize) / CARD_STYLE.fontSize.title;
     const trailWidth = Math.min(
       (withIcon ? TITLE_ICON_GAP : 0) +
         Math.min(drawn, titleRoom(this.width, withIcon)) +
@@ -426,7 +428,7 @@ class Card {
     }
 
     const shrunk = shrunkTitleSize(
-      this.title,
+      this.#titleWidth,
       titleRoom(this.width, Boolean(this.titlePrefixIcon)),
     );
     const firefoxSize =
