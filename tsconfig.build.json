@@ -6,9 +6,6 @@
     "rootDir": "./src",
     "outDir": "./build",
     "declaration": true,
-    "declarationMap": true,
-
-    // Typecheck is performed in a separate task
-    "noCheck": true
+    "declarationMap": true
   }
 }

@@ -108,7 +108,7 @@ interface Failures extends KitFailures {}
 type FailureReason = Extract<keyof Failures, string>;
 
 /** One reason's wording, called with the data its throw site gave. */
-type Wording = (...data: Array<never>) => Failure;
+type Wording = (...data: never) => Failure;
 
 /** Every wording `because` can reach: the kit's own, and each package's once registered. */
 const WORDINGS = new Map<string, Wording>(Object.entries(KIT_FAILURES));
