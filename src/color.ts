@@ -169,16 +169,13 @@ const getLightDarkColors = ({
   return { lightColors: getCardColors(light), darkColors: getCardColors(dark) };
 };
 
+/** @returns An sRGB channel's linear light, on 0–1. */
+const linear = (channel: number): number =>
+  channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+
 /** @returns WCAG's relative luminance of a color's red, green and blue, each on 0–1. */
-const relativeLuminance = (channels: ReadonlyArray<number>): number => {
-  const [r = 0, g = 0, b = 0] = channels.map((channel) => {
-    if (channel <= 0.04045) {
-      return channel / 12.92;
-    }
-    return ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
+const relativeLuminance = ([r = 0, g = 0, b = 0]: ReadonlyArray<number>): number =>
+  0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 
 /** @returns WCAG's contrast ratio between two luminances, from 1 to 21. */
 const contrastRatio = (a: number, b: number): number =>
@@ -186,6 +183,12 @@ const contrastRatio = (a: number, b: number): number =>
 
 /** The pages a translucent card may stand on: GitHub's light and dark grounds. */
 const PAGE_GROUNDS = ['#ffffff', '#0d1117'] as const;
+
+/** An ink with its contrast, so no ink is scored twice. */
+interface ScoredInk {
+  ink: string;
+  contrast: number;
+}
 
 /** WCAG AA's contrast for text, which the theme's own ink is kept while it clears. */
 const TEXT_CONTRAST = 4.5;
@@ -209,26 +212,29 @@ const inkOn = (colors: CardColors, fill: string, opacity: number): string => {
       [r, g, b].map((channel, index) => channel * alpha + (below[index] ?? 0) * (1 - alpha)),
     );
   });
-  /** @returns The ink's contrast on the fill over whichever ground it reads worst on. */
-  const worst = (ink: string): number =>
-    Math.min(...laid.map((cell) => contrastRatio(cell, relativeLuminance(hexChannels(ink)))));
-  /** @returns The first of `inks` that reads best, so a tie keeps the theme's own. */
-  const best = ([first, ...rest]: readonly [string, ...Array<string>]): string => {
-    let kept = first;
-    for (const ink of rest) {
-      if (worst(ink) > worst(kept)) {
-        kept = ink;
+  /** @returns The ink, with its contrast on the fill over whichever ground it reads worst on. */
+  const score = (ink: string): ScoredInk => {
+    const luminance = relativeLuminance(hexChannels(ink));
+    return { ink, contrast: Math.min(...laid.map((cell) => contrastRatio(cell, luminance))) };
+  };
+  /** @returns The best of `inks` and `kept`, which a tie keeps, so the theme's own wins one. */
+  const best = (kept: ScoredInk, inks: ReadonlyArray<string>): ScoredInk => {
+    let winner = kept;
+    for (const ink of inks) {
+      const scored = score(ink);
+      if (scored.contrast > winner.contrast) {
+        winner = scored;
       }
     }
-    return kept;
+    return winner;
   };
 
   // a translucent background is no ink at all
-  const own = best(translucent ? [textColor] : [textColor, bgColor]);
-  if (worst(own) >= TEXT_CONTRAST) {
-    return own;
+  const own = best(score(textColor), translucent ? [] : [bgColor]);
+  if (own.contrast >= TEXT_CONTRAST) {
+    return own.ink;
   }
-  return best([own, '#ffffff', '#000000']);
+  return best(own, ['#ffffff', '#000000']).ink;
 };
 
 /** What a card stands on: its one background's tone, or `viewer` when it carries both schemes. */
