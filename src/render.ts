@@ -257,7 +257,7 @@ const countFormatter = ({
   }
 
   const precision = clampPrecision(number_precision);
-  return (value) => String(kFormatter(value, locale, precision));
+  return (value) => kFormatter(value, locale, precision);
 };
 
 /**
