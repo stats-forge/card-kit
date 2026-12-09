@@ -119,6 +119,71 @@ describe(renderMarkup, () => {
     `);
   });
 
+  it.each([
+    ['a value', rule('.a', { fill: 'red}</style><script>' })],
+    ['a value that ends its declaration', rule('.a', { fill: 'red; display: none' })],
+    ['a value that closes its block', rule('.a', { fill: 'red}' })],
+    ['a value that opens a block', rule('.a', { fill: 'red{' })],
+    ['a value that opens a comment', rule('.a', { fill: 'red /*' })],
+    ['a value that closes a comment', rule('.a', { fill: 'red */' })],
+    ['a value whose escape hides its closing quote', rule('.a', { font: String.raw`'a\'` })],
+    ['an ampersand XML would read as a reference', rule('.a', { font: "'R&D Sans'" })],
+    ['a selector', rule('.a{}', { fill: 'red' })],
+    ['an at-rule', atRule('@media print{}', rule('.a', { fill: 'red' }))],
+    ['a comment', cssComment('*/ .a { fill: red }')],
+    ['a CDATA end', cssComment('a ]]> b')],
+    ['a character XML cannot carry', rule('.a', { fill: 'red\u0001' })],
+    ['a comment that ends the element', cssComment('</style>')],
+    ['an unclosed string', rule('.a', { fill: 'red "' })],
+    ['a string a newline ends', rule('.a', { font: "'a\nb'" })],
+    ['a string a carriage return ends', rule('.a', { font: "'a\rb'" })],
+    ['an unclosed bracket', rule('.a', { fill: 'var(' })],
+    ['a bracket closed by the wrong one', rule('.a', { fill: 'url(#a]' })],
+    ['a bracket closed before it opens', rule('.a', { fill: ')(' })],
+    ['a quote an unquoted url reads as text', rule('.a', { fill: "url(a'b)'c)" })],
+    ['a bracket an unquoted url reads as text', rule('.a', { fill: 'url(a(b))' })],
+    [
+      'a quote a no-break space leaves in an unquoted url',
+      rule('.a', { fill: "url(\u00A0'b)'c)" }),
+    ],
+    [
+      'an at-rule with a quote an unquoted url reads as text',
+      atRule("@media print and url(a'b)'c)", rule('.a', { fill: 'red' })),
+    ],
+    ['a selector with an unclosed bracket', rule('.a:not(', { fill: 'red' })],
+  ])('should refuse %s that would break out of the stylesheet', (_, node) => {
+    expect(() => renderMarkup(el('svg', {}, style(node)))).toThrow(/^Unsafe CSS /u);
+  });
+
+  it('should write a url, quoted or not', () => {
+    const svg = renderMarkup(
+      el('svg', {}, style(rule('.a', { fill: 'url(#glow)', stroke: "url('a (b).svg')" }))),
+    );
+
+    expect(svg).toContain('fill: url(#glow);');
+    expect(svg).toContain("stroke: url('a (b).svg');");
+  });
+
+  it('should write a comment a declaration could not hold', () => {
+    expect(renderMarkup(el('svg', {}, style(cssComment('a; b {c}'))))).toContain('/* a; b {c} */');
+  });
+
+  it('should still write a font stack, quotes and commas included', () => {
+    const font = `600 18px 'Segoe UI', Ubuntu, "Helvetica Neue", Sans-Serif`;
+
+    expect(renderMarkup(el('svg', {}, style(rule('.a', { font }))))).toContain(`font: ${font};`);
+  });
+
+  it('should write brackets that close, and a bracket inside a string', () => {
+    const css = renderMarkup(
+      el('svg', {}, style(rule('.a:not(.b)', { width: 'calc((100% - 2px) / 2)', font: '"a(" b' }))),
+    );
+
+    expect(css).toContain('.a:not(.b) {');
+    expect(css).toContain('width: calc((100% - 2px) / 2);');
+    expect(css).toContain('font: "a(" b;');
+  });
+
   it('should leave out a rule with nothing to declare, and the block that held only it', () => {
     expect(
       renderMarkup(el('svg', {}, style(rule('.a', { fill: undefined }), atRule('@media print')))),

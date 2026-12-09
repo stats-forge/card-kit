@@ -1,3 +1,4 @@
+import { NOT_XML } from './html.ts';
 import type { Sink } from './serialize.ts';
 import { INDENT, indentAt } from './serialize.ts';
 
@@ -65,6 +66,53 @@ const atRule = (prelude: string, ...children: Array<CssChild>): CssNode => ({
 
 const cssComment = (text: string): CssNode => ({ kind: 'comment', text });
 
+// `<style>` takes its text unescaped, so nothing may end the element or leave the XML malformed
+const ENDS_ELEMENT = String.raw`[<&${NOT_XML}]|\]\]>`;
+// nor end a declaration, a block or a string; a font stack's quotes and commas stay allowed
+const UNSAFE = new RegExp(String.raw`${ENDS_ELEMENT}|[;{}\\\n\r]|/\*|\*/`, 'u');
+const UNSAFE_COMMENT = new RegExp(String.raw`${ENDS_ELEMENT}|\*/`, 'u');
+// unquoted, a url reads quotes and `(` as text, and only a space or tab may come before its quote
+const BAD_URL = /url\([ \t]*[^ \t"')][^)]*["'(]/iu;
+
+/**
+ * An unclosed string or bracket runs on past its declaration and swallows the rules after it.
+ *
+ * @returns Whether every quote and bracket the text opens, it also closes, in order.
+ */
+const isBalanced = (text: string): boolean => {
+  const awaited: Array<string> = [];
+  let quote: string | undefined;
+  for (const char of text) {
+    if (quote !== undefined) {
+      quote = char === quote ? undefined : quote;
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === '(' || char === '[') {
+      awaited.push(char === '(' ? ')' : ']');
+    } else if ((char === ')' || char === ']') && awaited.pop() !== char) {
+      return false;
+    }
+  }
+  return quote === undefined && awaited.length === 0;
+};
+
+const isWritable = (text: string): boolean =>
+  !UNSAFE.test(text) && !BAD_URL.test(text) && isBalanced(text);
+
+// inside `/* */`, only what ends the comment or the element matters
+const isWritableComment = (text: string): boolean => !UNSAFE_COMMENT.test(text);
+
+/**
+ * @returns The text, once it cannot break out of where it is written.
+ * @throws {Error} On text that could.
+ */
+const safe = (text: string, what: string, writable = isWritable): string => {
+  if (!writable(text)) {
+    throw new Error(`Unsafe CSS ${what}: "${text}"`);
+  }
+  return text;
+};
+
 /** Drops the rules that carry nothing and flattens the arrays. */
 const flatten = (children: Array<CssChild>, into: Array<CssNode> = []): Array<CssNode> => {
   for (const child of children) {
@@ -91,14 +139,14 @@ const writeCss = (children: Array<CssChild>, depth: number, sink: Sink): void =>
 
   for (const node of flatten(children)) {
     if (node.kind === 'comment') {
-      sink.out += `${indent}/* ${node.text} */\n`;
+      sink.out += `${indent}/* ${safe(node.text, 'comment', isWritableComment)} */\n`;
       continue;
     }
 
     const mark = sink.out.length;
 
     if (node.kind === 'at') {
-      sink.out += `${indent}${node.prelude} {\n`;
+      sink.out += `${indent}${safe(node.prelude, 'at-rule')} {\n`;
       const bodyStart = sink.out.length;
       writeCss(node.children, depth + 1, sink);
       sink.out =
@@ -106,11 +154,12 @@ const writeCss = (children: Array<CssChild>, depth: number, sink: Sink): void =>
       continue;
     }
 
-    sink.out += `${indent}${node.selector} {\n`;
+    sink.out += `${indent}${safe(node.selector, 'selector')} {\n`;
     const bodyStart = sink.out.length;
     for (const [property, value] of Object.entries(node.declarations)) {
       if (value !== undefined) {
-        sink.out += `${indent}${INDENT}${property}: ${String(value)};\n`;
+        const written = typeof value === 'number' ? String(value) : safe(value, property);
+        sink.out += `${indent}${INDENT}${property}: ${written};\n`;
       }
     }
     sink.out = sink.out.length === bodyStart ? sink.out.slice(0, mark) : `${sink.out}${indent}}\n`;
