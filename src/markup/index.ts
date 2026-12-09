@@ -1,6 +1,6 @@
 /**
  * The markup layer: a card is built as a tree of elements and rules, then serialized once.
- * It depends on nothing else in the package, so it sits below `cards/`, not inside `common/`.
+ * It depends on nothing else in the package, so anything else may build on it.
  */
 
 export { atRule, changedBy, cssComment, rule } from './css.ts';

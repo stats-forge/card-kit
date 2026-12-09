@@ -20,7 +20,7 @@
     "moduleDetection": "force",
     // A relative import names the file that exists, so `node src/index.ts` resolves it.
     "allowImportingTsExtensions": true,
-    // Required for the two `tsconfig.build.json` to emit: rewrites `./x.ts` to `./x.js`.
+    // Required for `tsconfig.build.json` to emit: rewrites `./x.ts` to `./x.js`.
     "rewriteRelativeImportExtensions": true,
 
     // Emit
