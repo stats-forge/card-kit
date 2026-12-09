@@ -94,7 +94,7 @@ pnpm lint             # oxlint, type-aware
 pnpm lint:knip        # unused files, exports and dependencies
 pnpm lint:publish     # attw + publint on the packed tarball
 pnpm format           # oxfmt --write .
-pnpm check-all        # all of the above, then the build
+pnpm check-all        # all of the above but typecheck, which lint runs; packing builds
 ```
 
 ## TypeScript, tests and comments

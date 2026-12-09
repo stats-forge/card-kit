@@ -83,13 +83,9 @@ jobs:
       - name: Lint (knip)
         run: pnpm run lint:knip
 
-      - name: Build
-        run: pnpm run build
-
-      # Relative specifiers are written `.ts` and rewritten on emit, so the published
-      # resolution is checked rather than assumed.
-      - name: Lint (packaging and published types)
-        run: pnpm run lint:publish
+      # packing builds, which also typechecks `src` without the tests; attw hides why a pack failed
+      - name: Build and lint (packaging and published types)
+        run: pnpm run lint:publish || { pnpm run build; exit 1; }
 
   github-actions-audit:
     name: GitHub Actions audit
