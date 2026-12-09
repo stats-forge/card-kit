@@ -69,6 +69,17 @@ const CARD_STYLE = {
     untitledBodyOffsetY: 12,
   },
 
+  /** The title row: an optional icon, then the title. */
+  title: {
+    /** How far the title sits right of the icon before it. */
+    iconGap: 25,
+    /** The icon's top, which sets it on the title's baseline. */
+    iconY: -13,
+  },
+
+  /** A card's corner radius, unless `border_radius` asks for another. */
+  borderRadius: 14,
+
   /** A two-column language list, each row a dot then its label. */
   compactList: {
     /** Where a row's label starts, clear of its dot. */
@@ -79,6 +90,37 @@ const CARD_STYLE = {
 
   /** How far a stat row's ink reaches below its own top: the icon box, which outruns the text. */
   statRowInk: 15,
+
+  /** A stat row: an optional icon, the label, then the value. */
+  statRow: {
+    /** Where the label starts beside the icon. */
+    labelX: 25,
+    /** Where the value starts without an icon. */
+    valueX: 120,
+    /** Where it starts with one. */
+    valueXWithIcon: 140,
+    /** How much further a bold value starts, clear of its label. */
+    boldValueShift: 5,
+    /** The label's and the value's baseline. */
+    baseline: 12.5,
+  },
+
+  /** An icon with a count beside it: a repository's stars, its forks. */
+  iconLabel: {
+    /** The icon's top, which sets it on the count's baseline. */
+    iconY: -12,
+    /** From the icon's start to the count's. */
+    gap: 20,
+  },
+
+  /** A repository's language: a dot in its color, then its name. */
+  language: {
+    /** The dot's centre, on the name's x-height. */
+    dotY: -5,
+    dotRadius: 6,
+    /** Where the name starts, clear of the dot. */
+    labelX: 15,
+  },
 
   /** `measureText` reads regular widths; a semibold line draws about a tenth wider. */
   semiboldInk: 1.1,

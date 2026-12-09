@@ -98,6 +98,8 @@ const HEAT_PAINT = {
   line: `url(#${HEAT_ID.line})`,
   ring: `url(#${HEAT_ID.ring})`,
   trail: `url(#${HEAT_ID.trail})`,
+  glow: `url(#${HEAT_ID.glow})`,
+  band: `url(#${HEAT_ID.band})`,
   /** A `filter`, not a paint. */
   bloom: `url(#${HEAT_ID.bloom})`,
 } as const;
