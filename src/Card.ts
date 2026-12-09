@@ -181,6 +181,29 @@ const heatStopRules = (colors: CardColors): Array<CssChild> => [
   ),
 ];
 
+/**
+ * CSS is written unescaped, so every color the frame writes must be a hex.
+ *
+ * @throws {Error} On the first color that is not a `#`-prefixed hex.
+ */
+const assertWritable = (colors: CardColors): void => {
+  const badStop = colors.heat.find((stop) => !isPrefixedHexColor(stop));
+  if (badStop !== undefined) {
+    throw new Error(`Invalid heat color: "${badStop}"`);
+  }
+  const named = [
+    ['title', colors.titleColor],
+    ['icon', colors.iconColor],
+    ['border', colors.borderColor],
+    ['background', colors.bgColor],
+  ] as const;
+  for (const [name, value] of named) {
+    if (!isPrefixedHexColor(value)) {
+      throw new Error(`Invalid ${name} color: "${value}"`);
+    }
+  }
+};
+
 /** Everything a card is drawn with; all but the title and its description have a default. */
 interface CardInit {
   width?: number;
@@ -397,15 +420,9 @@ class Card {
     if (!Number.isFinite(this.border_radius)) {
       throw new TypeError(`Invalid border radius: "${this.border_radius}"`);
     }
-    const badStop = this.colors.light.heat.find((stop) => !isPrefixedHexColor(stop));
-    if (badStop !== undefined) {
-      throw new Error(`Invalid heat color: "${badStop}"`);
-    }
-    if (!isPrefixedHexColor(this.colors.light.borderColor)) {
-      throw new Error(`Invalid border color: "${this.colors.light.borderColor}"`);
-    }
-    if (!isPrefixedHexColor(this.colors.light.bgColor)) {
-      throw new Error(`Invalid background color: ${this.colors.light.bgColor}`);
+    assertWritable(this.colors.light);
+    if (this.colors.dark) {
+      assertWritable(this.colors.dark);
     }
 
     const shrunk = shrunkTitleSize(

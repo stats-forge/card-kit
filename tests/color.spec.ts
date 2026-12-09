@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { parseThemeParams } from '../src/api/params.ts';
-import { HEAT_PAINT, cardGround, getCardColors, getLightDarkColors, inkOn } from '../src/color.ts';
+import {
+  HEAT_PAINT,
+  cardGround,
+  getCardColors,
+  getLightDarkColors,
+  inkOn,
+  isPrefixedHexColor,
+} from '../src/color.ts';
 import { CardError } from '../src/error.ts';
 import { themes } from '../src/themes/index.ts';
 
@@ -136,5 +143,25 @@ describe(inkOn, () => {
 
     expect(inkOn(translucent, '#000000', 1)).toBe(translucent.textColor);
     expect(inkOn(translucent, '#ffffff', 1)).toBe('#000000');
+  });
+});
+
+describe('the theme table', () => {
+  it.each(Object.entries(themes))('%s is written in hex colors alone', (_name, theme) => {
+    const colors: Array<string> = [...theme.heat, theme.text_color, theme.bg_color];
+    if ('border_color' in theme) {
+      colors.push(theme.border_color);
+    }
+
+    expect(colors.filter((color) => !isPrefixedHexColor(`#${color}`))).toStrictEqual([]);
+  });
+
+  const suffixed = Object.keys(themes).flatMap((name) => {
+    const tone = /_(?<tone>light|dark)(?:_|$)/u.exec(name)?.groups?.['tone'];
+    return tone === undefined ? [] : [[name, tone]];
+  });
+
+  it.each(suffixed)('%s stands on the %s background its name says', (name, tone) => {
+    expect(cardGround({ theme: name })).toBe(tone);
   });
 });
