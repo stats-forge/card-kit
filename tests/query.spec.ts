@@ -10,6 +10,13 @@ describe(queryOf, () => {
     });
   });
 
+  it('keeps each key where it first appears', () => {
+    expect(Object.entries(queryOf(new URLSearchParams('a=1&b=2&a=3')))).toStrictEqual([
+      ['a', '1,3'],
+      ['b', '2'],
+    ]);
+  });
+
   it('keeps an empty value, for the handler to resolve', () => {
     expect(queryOf(new URLSearchParams('hide_border'))).toStrictEqual({ hide_border: '' });
   });
