@@ -48,6 +48,12 @@ export default defineConfig({
     // An empty string is no value: an empty query param, env var or upstream field falls back with `||`.
     'typescript/prefer-nullish-coalescing': ['error', { ignorePrimitives: { string: true } }],
 
+    // A code point reads as one number; grouping would write `0x3000` as `0x30_00`.
+    'unicorn/numeric-separators-style': [
+      'error',
+      { hexadecimal: { onlyIfContainsSeparator: true } },
+    ],
+
     // ---------------------------------------------------------------------------
     // Off, each for a reason this repository owns
     // ---------------------------------------------------------------------------
@@ -67,6 +73,9 @@ export default defineConfig({
     // `Number()` is not the coercion these call sites perform: `parseFloat` is what keeps
     // `?border_radius=10px` rendering `rx="10"`.
     'unicorn/prefer-number-coercion': 'off',
+
+    // oxfmt writes hex digits lowercase, so this rule could only ever fail.
+    'unicorn/number-literal-case': 'off',
 
     // Text is measured by code point, which is what spreading a string yields.
     'typescript/no-misused-spread': 'off',
