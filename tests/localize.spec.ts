@@ -24,6 +24,17 @@ describe(localize, () => {
     expect(t.totalStars()).toBe('Total Stars Earned');
   });
 
+  it('binds a table to a locale once, and shares that binding unchangeable', () => {
+    const t = localize(statCardLocales, 'fr');
+
+    expect(localize(statCardLocales, 'fr')).toBe(t);
+    expect(localize(statCardLocales, 'en')).not.toBe(t);
+    expect(() => {
+      // @ts-expect-error the compiler refuses the write the frozen binding would throw on
+      t.totalStars = (): string => '';
+    }).toThrow(TypeError);
+  });
+
   // Only the compiler refuses these: at runtime a table is handed back untouched.
   describe('the tables it refuses to declare', () => {
     it('should refuse a locale no card can be asked for', () => {

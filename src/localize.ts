@@ -244,8 +244,14 @@ const draw = (phrase: Phrase, from: Locale, key: string, values: ReadValues): st
  * wording declares.
  */
 type Localized<Table extends LocaleTable> = {
-  [Key in keyof Table['en']]: (...args: ValuesArg<Table['en'][Key]>) => string;
+  readonly [Key in keyof Table['en']]: (...args: ValuesArg<Table['en'][Key]>) => string;
 };
+
+/** One key, bound to a locale. */
+type Wording = (values?: ReadValues) => string;
+
+/** Each table's bindings by locale: a table is a module constant, so one binding serves every request. */
+const bindings = new WeakMap<LocaleTable, Map<Locale, Readonly<Record<string, Wording>>>>();
 
 /**
  * Binds a card's translations to one locale, so a card names a wording where it draws it
@@ -257,18 +263,28 @@ type Localized<Table extends LocaleTable> = {
  */
 const localize = <Table extends LocaleTable>(table: Table, locale?: Locale): Localized<Table> => {
   const asked = locale ?? FALLBACK_LOCALE;
-  const wordings: Record<string, (values?: ReadValues) => string> = {};
-
-  for (const [key, english] of Object.entries(table.en)) {
-    const written = table[asked]?.[key];
-    // a fallback is English, so English rules pick its plural form
-    const from = written === undefined ? FALLBACK_LOCALE : asked;
-    const phrase = written ?? english;
-    wordings[key] = (values): string => draw(phrase, from, key, values);
+  let byLocale = bindings.get(table);
+  if (!byLocale) {
+    byLocale = new Map();
+    bindings.set(table, byLocale);
+  }
+  let bound = byLocale.get(asked);
+  if (!bound) {
+    const wordings: Record<string, Wording> = {};
+    for (const [key, english] of Object.entries(table.en)) {
+      const written = table[asked]?.[key];
+      // a fallback is English, so English rules pick its plural form
+      const from = written === undefined ? FALLBACK_LOCALE : asked;
+      const phrase = written ?? english;
+      wordings[key] = (values): string => draw(phrase, from, key, values);
+    }
+    // shared by every request that asks for this locale, so nothing may change it
+    bound = Object.freeze(wordings);
+    byLocale.set(asked, bound);
   }
 
   // A mapped type over a table known only as a type parameter needs the assertion.
-  return wordings as Localized<Table>;
+  return bound as Localized<Table>;
 };
 
 export { AVAILABLE_LOCALES, defineLocales, intlTag, LOCALE_ALIASES, localize, resolveLocale };
