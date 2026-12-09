@@ -56,6 +56,7 @@ const cardHandler = <TSchema extends z.ZodMiniObject, TConfig extends HandlerCon
   render: (params: z.output<TSchema>, theme: ThemeParams, config: TConfig) => Promise<string>,
 ): CardEndpoint<TSchema, TConfig> => {
   const PARAMS = describeParams(schema.shape);
+  const guarded = Object.entries(identities) as Array<[string, never]>;
 
   const handler = async (raw: ApiQuery<TSchema>, config: TConfig): Promise<ApiResult> => {
     const query = resolveEmpty(raw, PARAMS);
@@ -71,7 +72,7 @@ const cardHandler = <TSchema extends z.ZodMiniObject, TConfig extends HandlerCon
 
       // before the render, so a refusal costs no rate-limit point; an absent identity is the
       // fetcher's `missing_param` to report
-      for (const [param, kind] of Object.entries(identities) as Array<[string, never]>) {
+      for (const [param, kind] of guarded) {
         const value: unknown = (params as Record<string, unknown>)[param];
         if (typeof value === 'string' && !config.isAllowed(value, kind)) {
           throw CardError.because('not_allowed', { param });
@@ -97,10 +98,7 @@ const cardHandler = <TSchema extends z.ZodMiniObject, TConfig extends HandlerCon
  *
  * @returns {@link cardHandler}, bound to the config type.
  */
-const cardHandlerFor =
-  <TConfig extends HandlerConfig>(): CardHandler<TConfig> =>
-  (schema, identities, render) =>
-    cardHandler(schema, identities, render);
+const cardHandlerFor = <TConfig extends HandlerConfig>(): CardHandler<TConfig> => cardHandler;
 
 export { cardHandlerFor };
 export type { AllowlistKindOf, CardEndpoint, CardHandler, HandlerConfig, Identities };
