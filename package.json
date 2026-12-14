@@ -46,15 +46,16 @@
     "lint:ci": "oxlint --format=github",
     "lint:fix": "oxlint --fix",
     "lint:knip": "knip",
+    "lint:changesets": "changesets-changelog-github-conventional check",
     "lint:publish": "attw --pack . --profile node16 --ignore-rules cjs-resolves-to-esm && publint --strict",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
-    "validate": "pnpm run format:check && pnpm run lint && pnpm run lint:knip && pnpm run test:coverage && pnpm run lint:publish",
-    "release": "pnpm run build && changeset publish"
+    "validate": "pnpm run format:check && pnpm run lint:changesets && pnpm run lint && pnpm run lint:knip && pnpm run test:coverage && pnpm run lint:publish",
+    "release": "pnpm run build && changeset publish",
+    "release:version": "changeset version && changesets-changelog-github-conventional format"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "0.18.5",
-    "@changesets/changelog-github": "2.0.1",
     "@changesets/cli": "3.1.0",
     "@marcalexiei/oxfmt-config": "2.0.1",
     "@marcalexiei/oxlint-config": "1.12.1",
@@ -63,6 +64,7 @@
     "@types/node": "26.6.11",
     "@uppercod/css-to-object": "1.1.1",
     "@vitest/coverage-v8": "5.1.2",
+    "changesets-changelog-github-conventional": "0.1.0",
     "jsdom": "31.0.1",
     "knip": "6.52.0",
     "lefthook": "2.3.1",

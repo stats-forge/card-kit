@@ -8,7 +8,7 @@ with the kit; a link names the change there holding a rule's full story.
 
 - **Don't commit, push, open a PR or comment on one unless asked.**
 - **Every change carries a changeset, unasked**: the first line a conventional commit with no
-  scope, pre-1.0 a breaking change is `minor`.
+  scope, pre-1.0 a breaking change is `minor`. `pnpm lint:changesets` checks the type.
 - **Run `pnpm validate` before handing work over**: it is every check CI runs.
 - **A change to how a card looks is checked in a consumer**: link this checkout into
   github-stats-forge (`'@stats-forge/card-kit': link:../card-kit` under `overrides` in its

@@ -1,9 +1,6 @@
 {
   "$schema": "https://unpkg.com/@changesets/config@4/schema.json",
-  "changelog": [
-    "@changesets/changelog-github",
-    { "repo": "stats-forge/card-kit", "disableThanks": true }
-  ],
+  "changelog": ["changesets-changelog-github-conventional", { "repo": "stats-forge/card-kit" }],
   "commit": false,
   "fixed": [],
   "linked": [],
