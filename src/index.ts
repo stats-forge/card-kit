@@ -20,7 +20,7 @@ export {
 } from './color.ts';
 export type { CardColors, CardGround, ThemeParams } from './color.ts';
 
-export { CARD_STYLE, firefoxFontSize, font } from './brand.ts';
+export { CARD_STYLE, firefoxFontSize, fitWidth, font } from './brand.ts';
 export { Card, titleFits } from './Card.ts';
 export { icons } from './icons.ts';
 export { measureText, splitWrappedText, wrapTextMultiline } from './text.ts';
