@@ -1,5 +1,11 @@
 # @stats-forge/card-kit
 
+## 0.3.0
+
+### Minor Changes
+
+- [#84](https://github.com/stats-forge/card-kit/pull/84) [`d966aa5`](https://github.com/stats-forge/card-kit/commit/d966aa5ffa91554c9d5066c5d456b0b29158723b) - feat: add `fitWidth`, widening a card onto the width steps its content needs, and `CARD_STYLE`'s `section` and `faintestRank`
+
 ## 0.2.0
 
 ### Minor Changes
