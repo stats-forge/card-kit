@@ -156,6 +156,22 @@ const CARD_STYLE = {
     radius: 4,
   },
 
+  /** A card drawn as several sections, each under a label, as WakaTime's breakdowns. */
+  section: {
+    /** How far a section's label pushes its body down. */
+    labelHeight: 20,
+    /** The label's baseline, from the top of its room. */
+    labelBaseline: 12,
+    /** Air between one section's body and the next one's label. */
+    gap: 15,
+  },
+
+  /**
+   * How faint a chart's last rank grows, on 0–1, once the heat's stops have repeated: a theme
+   * whose stops are one color still tells its ranks apart.
+   */
+  faintestRank: 0.35,
+
   /** The organization calendar: its total, a row of weeks, and the dates and legend under it. */
   calendar: {
     /** A week's cell. */
@@ -231,6 +247,30 @@ const CARD_STYLE = {
   },
 } as const;
 
+/**
+ * Widens a card to what its content needs: a default width takes the narrowest step holding the
+ * content and the card's default, an explicit width grows only as far as it must.
+ *
+ * @returns The card's width.
+ */
+const fitWidth = ({
+  asked,
+  needed,
+  defaultWidth = CARD_STYLE.width.compact,
+}: {
+  /** The width the card was asked for, already floored to its minimum; none for its default. */
+  asked: number | undefined;
+  needed: number;
+  /** The card's default, which content only widens; the narrowest step unless given. */
+  defaultWidth?: number;
+}): number => {
+  if (asked !== undefined) {
+    return Math.max(asked, Math.ceil(needed));
+  }
+  const least = Math.max(defaultWidth, needed);
+  return Object.values(CARD_STYLE.width).find((step) => step >= least) ?? Math.ceil(least);
+};
+
 type FontSize = keyof typeof CARD_STYLE.fontSize;
 type FontWeight = keyof typeof CARD_STYLE.fontWeight;
 
@@ -253,4 +293,4 @@ const firefoxFontSize = (selectors: Array<string>, size: FontSize | number): Css
   );
 };
 
-export { CARD_STYLE, firefoxFontSize, font };
+export { CARD_STYLE, firefoxFontSize, fitWidth, font };
