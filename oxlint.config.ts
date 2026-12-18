@@ -74,9 +74,6 @@ export default defineConfig({
     // `?border_radius=10px` rendering `rx="10"`.
     'unicorn/prefer-number-coercion': 'off',
 
-    // oxfmt writes hex digits lowercase, so this rule could only ever fail.
-    'unicorn/number-literal-case': 'off',
-
     // Text is measured by code point, which is what spreading a string yields.
     'typescript/no-misused-spread': 'off',
 
@@ -175,20 +172,6 @@ export default defineConfig({
       // The tests read the rendered cards through jsdom.
       files: ['tests/**'],
       ...domConfig,
-    },
-    {
-      // An ambient declaration file states a module's shape; it imports nothing itself.
-      files: ['**/*.d.ts'],
-      rules: {
-        'import/unambiguous': 'off',
-      },
-    },
-    {
-      // Each imports for its side effect: the jest-dom matchers, the failures under test.
-      files: ['tests/_setup.ts', 'tests/cardError.spec-d.ts'],
-      rules: {
-        'import/no-unassigned-import': 'off',
-      },
     },
   ],
 });
