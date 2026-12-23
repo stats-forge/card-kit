@@ -217,8 +217,8 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(vitest@5.1.2)
       changesets-changelog-github-conventional:
-        specifier: 0.1.0
-        version: 0.1.0(@changesets/cli@3.2.0)
+        specifier: 0.2.0
+        version: 0.2.0(@changesets/cli@3.2.0)
       jsdom:
         specifier: 31.2.0
         version: 31.2.0
@@ -1308,8 +1308,8 @@ packages:
     resolution: {integrity: sha512-7NzBL0rN6fMUW+f7A6Io4h40qQlG+xGmtMxfbnH/K7TAtt8JQWVQK+6g0UXKMeVJoyV5EkkNsErQ8pVD3bLHbA==}
     engines: {node: ^12.17.0 || ^14.13 || >=16.0.0}
 
-  changesets-changelog-github-conventional@0.1.0:
-    resolution: {integrity: sha512-h1Tdczso5hcMnqIMy9VVvTrwgglWxa/ClQJbgwuJvtLBHtdxqIJOmZmefjvVF77K+cr/jWIvCEgNhLZQYf33dw==}
+  changesets-changelog-github-conventional@0.2.0:
+    resolution: {integrity: sha512-i7xFyYdwCrqVOSiOwEdOX8g1XmeNLoX+krb19RvFcLDU2dNJM4mdaXEczu19Qmeu7u7HWdjQs7pQd6jAdHxe2w==}
     engines: {node: ^22.11 || ^24 || >=26}
     hasBin: true
     peerDependencies:
@@ -2825,7 +2825,7 @@ snapshots:
 
   chalk@5.6.2: {}
 
-  changesets-changelog-github-conventional@0.1.0(@changesets/cli@3.2.0):
+  changesets-changelog-github-conventional@0.2.0(@changesets/cli@3.2.0):
     dependencies:
       '@changesets/changelog-github': 2.0.1
       '@changesets/cli': 3.2.0
