@@ -1,5 +1,11 @@
 # @stats-forge/card-kit
 
+## 0.3.1
+
+### 👷 CI
+
+- Release through npm staged publishing ([#121](https://github.com/stats-forge/card-kit/pull/121) by [@marcalexiei](https://github.com/marcalexiei))
+
 ## 0.3.0
 
 ### ✨ Features
