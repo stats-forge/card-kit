@@ -50,6 +50,8 @@ date range or a rate-limited token pool is the consumer's.
 - **Rejections**: a package's own param helpers word their rejections in a table of their own,
   through `rejects(wording, passes)` and `patternParam(wording, pattern)`.
 - **Icons**: the octicons are here; which icon each card wears is the consumer's table.
+- **Issue tracker**: `cardHandlerFor`'s `issuesUrl` is where a reportable failure's card sends
+  people; the kit names no tracker, and draws no report line without one.
 
 ## The api layer is the trust boundary
 
@@ -64,8 +66,8 @@ date range or a rate-limited token pool is the consumer's.
 - **Every param helper records its kind with `kinded()`**, and the handler carries them as `PARAMS`,
   throwing at import on one without.
 - **A failure is not `retryable` unless it declares it, and `reportable` unless it declares
-  otherwise**; a `not_found` is never reportable. `CardError.from` wraps anything else as a
-  retryable `upstream`.
+  otherwise**; an `invalid_param`, a `missing_param` and a `not_found` never are, being the
+  visitor's to fix. `CardError.from` wraps anything else as a retryable `upstream`.
 
 ## Card text and translations
 

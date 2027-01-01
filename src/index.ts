@@ -66,6 +66,7 @@ export type {
   CardEndpoint,
   CardHandler,
   HandlerConfig,
+  HandlerOptions,
   Identities,
 } from './api/handler.ts';
 export { queryOf } from './api/query.ts';

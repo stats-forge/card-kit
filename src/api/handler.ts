@@ -24,6 +24,12 @@ interface HandlerConfig {
   isAllowed: (id: string, kind: never) => boolean;
 }
 
+/** What a package says once for every endpoint it builds. */
+interface HandlerOptions {
+  /** Where its error cards ask for an issue, when one could help; none, and no card does. */
+  issuesUrl?: string | undefined;
+}
+
 /** The lists a config guards identities with, as its `isAllowed` names them. */
 type AllowlistKindOf<TConfig extends HandlerConfig> = Parameters<TConfig['isAllowed']>[1];
 
@@ -54,6 +60,7 @@ const cardHandler = <TSchema extends z.ZodMiniObject, TConfig extends HandlerCon
   schema: TSchema,
   identities: Identities<TSchema, AllowlistKindOf<TConfig>>,
   render: (params: z.output<TSchema>, theme: ThemeParams, config: TConfig) => Promise<string>,
+  { issuesUrl }: HandlerOptions,
 ): CardEndpoint<TSchema, TConfig> => {
   const PARAMS = describeParams(schema.shape);
   const guarded = Object.entries(identities) as Array<[string, never]>;
@@ -64,7 +71,7 @@ const cardHandler = <TSchema extends z.ZodMiniObject, TConfig extends HandlerCon
     try {
       theme = parseThemeParams(query);
     } catch (error) {
-      return errorResult(error, config.hints);
+      return errorResult(error, config.hints, { issuesUrl });
     }
 
     try {
@@ -81,7 +88,7 @@ const cardHandler = <TSchema extends z.ZodMiniObject, TConfig extends HandlerCon
 
       return { status: 'success', content: await render(params, theme, config) };
     } catch (error) {
-      return errorResult(error, config.hints, theme);
+      return errorResult(error, config.hints, { ...theme, issuesUrl });
     }
   };
 
@@ -94,11 +101,21 @@ const cardHandler = <TSchema extends z.ZodMiniObject, TConfig extends HandlerCon
  * endpoint may name are that config's, and a render callback could not infer it.
  *
  * @example
- * const cardHandler = cardHandlerFor<MyConfig>();
+ * const cardHandler = cardHandlerFor<MyConfig>({ issuesUrl: 'https://github.com/me/my-cards/issues' });
  *
- * @returns {@link cardHandler}, bound to the config type.
+ * @returns {@link cardHandler}, bound to the config type and the options.
  */
-const cardHandlerFor = <TConfig extends HandlerConfig>(): CardHandler<TConfig> => cardHandler;
+const cardHandlerFor =
+  <TConfig extends HandlerConfig>(options: HandlerOptions = {}): CardHandler<TConfig> =>
+  (schema, identities, render) =>
+    cardHandler(schema, identities, render, options);
 
 export { cardHandlerFor };
-export type { AllowlistKindOf, CardEndpoint, CardHandler, HandlerConfig, Identities };
+export type {
+  AllowlistKindOf,
+  CardEndpoint,
+  CardHandler,
+  HandlerConfig,
+  HandlerOptions,
+  Identities,
+};

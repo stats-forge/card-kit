@@ -44,6 +44,17 @@ describe('CardError.because', () => {
   });
 
   it.each([
+    CardError.because('invalid_param', { param: 'from', detail: 'Nope' }),
+    CardError.because('missing_param', { params: ['id'] }),
+  ])("offers no report for $code, the visitor's to fix", (error) => {
+    expect(error.reportable).toBe(false);
+  });
+
+  it('offers a report for a failure that does not say otherwise', () => {
+    expect(CardError.because('test_down', { host: 'registry' }).reportable).toBe(true);
+  });
+
+  it.each([
     CardError.because('invalid_param', { param: 'width', detail: 'Too wide' }),
     CardError.because('missing_param', { params: ['id'] }),
     CardError.because('not_allowed', { param: 'username' }),

@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { screen } from '@testing-library/dom';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import * as z from 'zod/mini';
 
 import type { ApiResult } from '../src/api/api-result.ts';
@@ -21,8 +22,11 @@ import {
   statRowParams,
   titleParams,
 } from '../src/api/params.ts';
-import { CardError } from '../src/error.ts';
+import { CardError, registerFailures } from '../src/error.ts';
 import { themes } from '../src/themes/index.ts';
+
+import { draw as drawCard, exactly } from './_card.ts';
+import { TEST_FAILURES } from './_failures.ts';
 
 type Kind = 'account' | 'package';
 
@@ -181,6 +185,45 @@ describe(cardHandlerFor, () => {
     expect(endpoint.PARAMS['card_width']?.kind).toBe('integer');
     expect(endpoint.PARAMS['ratio']?.kind).toBe('number');
     expect(endpoint.IDENTITIES).toStrictEqual({ account: 'account' });
+  });
+});
+
+const ISSUES_URL = 'https://example.com/issues';
+
+/** Draws the card an endpoint answers `card_width` with, its render failing reportably. */
+const drawFailure = async (issuesUrl: string | undefined, width: string): Promise<void> => {
+  const failing = cardHandlerFor<TestConfig>({ issuesUrl })(
+    z.object({ card_width: intParam() }),
+    {},
+    async () => Promise.reject(CardError.because('test_down', { host: 'registry' })),
+  );
+  const { content } = await failing({ card_width: width }, configOf());
+  drawCard(content);
+};
+
+describe('the report line', () => {
+  beforeAll(() => {
+    registerFailures({ test_down: TEST_FAILURES.test_down });
+  });
+
+  it('sends a reportable failure to the URL the package gave', async () => {
+    await drawFailure(ISSUES_URL, '300');
+
+    expect(screen.getByTestId('report')).toHaveTextContent(
+      exactly(`File an issue at ${ISSUES_URL}`),
+    );
+  });
+
+  it('is left off an invalid param, whatever the URL', async () => {
+    await drawFailure(ISSUES_URL, 'wide');
+
+    expect(screen.queryByTestId('report')).not.toBeInTheDocument();
+  });
+
+  it('is left off when the package gave no URL', async () => {
+    await drawFailure(undefined, '300');
+
+    expect(screen.queryByTestId('report')).not.toBeInTheDocument();
   });
 });
 
