@@ -10,6 +10,8 @@ with the kit; a link names the change there holding a rule's full story.
 - **Every change carries a changeset, unasked**: the first line a conventional commit with no
   scope, pre-1.0 a breaking change is `minor`. `pnpm lint:changesets` checks the type.
 - **Run `pnpm validate` before handing work over**: it is every check CI runs.
+- **A release is only staged on npm**: approve it there, then run the Release Tags workflow, as the
+  [staged publishing guide](https://marcalexiei.github.io/contribute/release-npm-staged-publishing.html) says.
 - **A change to how a card looks is checked in a consumer**: link this checkout into
   github-stats-forge (`'@stats-forge/card-kit': link:../card-kit` under `overrides` in its
   `pnpm-workspace.yaml`, never committed) and run its `pnpm validate`, whose `check-cards`
