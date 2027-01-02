@@ -129,7 +129,12 @@ describe(cardHandlerFor, () => {
   ])('refuses %j, naming the param', async (query, param, secondaryMessage) => {
     const { error, retryable } = await failureOf(query);
 
-    expect(error).toMatchObject({ code: 'invalid_param', param, secondaryMessage });
+    expect(error).toMatchObject({
+      code: 'invalid_param',
+      param,
+      message: 'Invalid parameter',
+      secondaryMessage,
+    });
     expect(retryable).toBe(false);
   });
 

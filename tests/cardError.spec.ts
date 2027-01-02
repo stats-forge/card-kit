@@ -46,7 +46,8 @@ describe('CardError.because', () => {
   it.each([
     CardError.because('invalid_param', { param: 'from', detail: 'Nope' }),
     CardError.because('missing_param', { params: ['id'] }),
-  ])("offers no report for $code, the visitor's to fix", (error) => {
+    CardError.because('not_allowed', { param: 'username' }),
+  ])('offers no report for $code, which no issue could fix', (error) => {
     expect(error.reportable).toBe(false);
   });
 
