@@ -39,7 +39,7 @@ interface CardErrorInit {
   param?: string | undefined;
   /** What this failure was raised from. Kept for logs; the card never draws it. */
   cause?: unknown;
-  /** Whether filing an issue could help; `true` when omitted, and never for a code whose fault is the visitor's. */
+  /** Whether filing an issue could help; `true` when omitted, and never for a code no issue could fix. */
   reportable?: boolean | undefined;
   /**
    * Whether repeating the request could produce a different answer; `false` when omitted.
@@ -48,10 +48,11 @@ interface CardErrorInit {
   retryable?: boolean | undefined;
 }
 
-/** The codes the visitor's own request is at fault for, which no issue could fix. */
+/** The codes no issue could fix: the request is at fault, or the host chose to refuse it. */
 const UNREPORTABLE: ReadonlySet<ErrorCode> = new Set([
   'invalid_param',
   'missing_param',
+  'not_allowed',
   'not_found',
 ]);
 
@@ -68,7 +69,7 @@ const KIT_FAILURES = {
   /** The param a check rejected, and the check's own wording of why. */
   invalid_param: ({ param, detail }: { param: string; detail: string }): Failure => ({
     code: 'invalid_param',
-    message: 'Something went wrong',
+    message: 'Invalid parameter',
     secondaryMessage: detail,
     param,
   }),

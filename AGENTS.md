@@ -67,7 +67,8 @@ date range or a rate-limited token pool is the consumer's.
   throwing at import on one without.
 - **A failure is not `retryable` unless it declares it, and `reportable` unless it declares
   otherwise**; an `invalid_param`, a `missing_param` and a `not_found` never are, being the
-  visitor's to fix. `CardError.from` wraps anything else as a retryable `upstream`.
+  visitor's to fix, nor is a `not_allowed`, the host's choice. `CardError.from` wraps anything else
+  as a retryable `upstream`.
 
 ## Card text and translations
 
