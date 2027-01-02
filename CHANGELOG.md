@@ -1,5 +1,19 @@
 # @stats-forge/card-kit
 
+## 0.4.0
+
+### 💥 Breaking changes
+
+- Ask for an issue only at the `issuesUrl` a package passes `cardHandlerFor` ([#127](https://github.com/stats-forge/card-kit/pull/127) by [@marcalexiei](https://github.com/marcalexiei))
+
+  `renderError` and `errorResult` take it too, in place of `renderError`'s `reportable`.
+
+### 🐛 Fixes
+
+- Keep the same space on every side of an error card's text, whatever lines it draws ([#127](https://github.com/stats-forge/card-kit/pull/127) by [@marcalexiei](https://github.com/marcalexiei))
+
+- Ask for no issue on an `invalid_param` error card ([#127](https://github.com/stats-forge/card-kit/pull/127) by [@marcalexiei](https://github.com/marcalexiei))
+
 ## 0.3.1
 
 ### 👷 CI

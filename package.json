@@ -1,6 +1,6 @@
 {
   "name": "@stats-forge/card-kit",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "The frame, themes, text and api boundary the stats-forge cards are drawn with",
   "keywords": [
     "card-generator",
