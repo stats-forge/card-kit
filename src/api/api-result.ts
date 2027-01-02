@@ -56,8 +56,14 @@ const asSentence = (line: string): string => {
 export const errorResult = (
   err: unknown,
   hints: Partial<Record<FailureReason, string>>,
-  /** omitted when it was the theme that was rejected, which cannot draw its own error card */
-  renderOptions?: ThemeParams,
+  /** No theme when it was the theme that was rejected, which cannot draw its own error card. */
+  {
+    issuesUrl,
+    ...theme
+  }: ThemeParams & {
+    /** Where a reportable failure's card asks for an issue; none, and no card does. */
+    issuesUrl?: string | undefined;
+  } = {},
 ): ApiResult => {
   const error = CardError.from(err);
   const hint = error.reason === undefined ? undefined : hints[error.reason];
@@ -82,8 +88,8 @@ export const errorResult = (
       message: error.message,
       secondaryMessage,
       renderOptions: {
-        ...renderOptions,
-        reportable: error.reportable,
+        ...theme,
+        issuesUrl: error.reportable ? issuesUrl : undefined,
       },
     }),
   };

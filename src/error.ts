@@ -39,7 +39,7 @@ interface CardErrorInit {
   param?: string | undefined;
   /** What this failure was raised from. Kept for logs; the card never draws it. */
   cause?: unknown;
-  /** Whether filing an issue could help; `true` when omitted, and never for `not_found`. */
+  /** Whether filing an issue could help; `true` when omitted, and never for a code whose fault is the visitor's. */
   reportable?: boolean | undefined;
   /**
    * Whether repeating the request could produce a different answer; `false` when omitted.
@@ -47,6 +47,13 @@ interface CardErrorInit {
    */
   retryable?: boolean | undefined;
 }
+
+/** The codes the visitor's own request is at fault for, which no issue could fix. */
+const UNREPORTABLE: ReadonlySet<ErrorCode> = new Set([
+  'invalid_param',
+  'missing_param',
+  'not_found',
+]);
 
 /** One failure, worded: the first line of its card, and everything else it carries. */
 interface Failure extends CardErrorInit {
@@ -65,7 +72,6 @@ const KIT_FAILURES = {
     secondaryMessage: detail,
     param,
   }),
-  // the caller's to fix, so the card links its docs instead of asking for an issue
   /** Every param missing, first the one at fault, and where to read how to pass them. */
   missing_param: ({
     params,
@@ -78,7 +84,6 @@ const KIT_FAILURES = {
     message: `Missing params ${params.map((param) => `"${param}"`).join(', ')} make sure you pass the parameters in URL`,
     secondaryMessage: hint,
     param: params[0],
-    reportable: false,
   }),
   // names neither the value nor the list: one is the caller's, the other the operator's
   /** The identity param the deployment refused. */
@@ -150,8 +155,7 @@ class CardError extends Error {
     this.code = init.code;
     this.secondaryMessage = init.secondaryMessage;
     this.param = init.param;
-    // a name nothing answers to is the visitor's to fix, never a bug
-    this.reportable = init.code !== 'not_found' && (init.reportable ?? true);
+    this.reportable = !UNREPORTABLE.has(init.code) && (init.reportable ?? true);
     this.retryable = init.retryable ?? false;
   }
 

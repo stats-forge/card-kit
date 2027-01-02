@@ -407,22 +407,24 @@ const renderError = ({
   message: string;
   secondaryMessage?: string | undefined;
   // `| undefined`: api handlers forward absent query params
-  renderOptions?: ThemeParams & { reportable?: boolean | undefined };
+  renderOptions?: ThemeParams & {
+    /** Where the card asks for an issue; none, and it asks for none. */
+    issuesUrl?: string | undefined;
+  };
 }): string => {
-  const { reportable = true, theme } = renderOptions;
+  const { issuesUrl, theme } = renderOptions;
 
   const { lightColors, darkColors } = getLightDarkColors({ theme });
   const { titleColor, textColor, bgColor, borderColor } = lightColors;
 
-  /*
-   * Its own line, at the small size, because it no longer fits beside the title: the inherited URL
-   * ran to 561px inside a 576.5px card and this one runs past it. Measured in a canvas at the
-   * title's own font, so re-measure before putting it back on one line.
-   */
-  const report = reportable ? 'File an issue at https://tinyurl.com/github-stats-forge-bug' : '';
+  // its own line, as a URL does not fit beside the title
+  const report = issuesUrl === undefined ? '' : `File an issue at ${issuesUrl}`;
 
-  const { width, height, radius, headingY, messageY, lineHeight, reportY } = CARD_STYLE.errorCard;
+  const { width, radius, headingY, messageY, lineHeight, descent } = CARD_STYLE.errorCard;
   const { x } = CARD_STYLE.padding;
+  const lineCount = 1 + [secondaryMessage, report].filter((line) => line !== '').length;
+  const lastLineY = messageY + lineCount * lineHeight;
+  const height = lastLineY + descent + x;
 
   return renderMarkup(
     cardSvg(
@@ -448,7 +450,7 @@ const renderError = ({
         x: 0.5,
         y: 0.5,
         width: width - 1,
-        height: '99%',
+        height: height - 1,
         rx: radius,
         class: 'error-bg',
         fill: bgColor,
@@ -462,7 +464,7 @@ const renderError = ({
         el('tspan', { x, dy: lineHeight, class: 'gray' }, secondaryMessage),
       ),
       report !== '' &&
-        el('text', { 'data-testid': 'report', x, y: reportY, class: 'text small gray' }, report),
+        el('text', { 'data-testid': 'report', x, y: lastLineY, class: 'text small gray' }, report),
     ),
   );
 };

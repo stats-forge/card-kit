@@ -20,6 +20,8 @@ import { themes } from '../src/themes/index.ts';
 
 import { draw, exactly } from './_card.ts';
 
+const ISSUES_URL = 'https://example.com/issues';
+
 /** @returns A 300px bar at `progress`, asked for its tip, inside an `<svg>`. */
 const tipped = (progress: number): string =>
   `<svg>${renderMarkup(createProgressNode({ x: 0, y: 0, width: 300, color: '#f00', progress, delay: 0, tip: true }))}</svg>`;
@@ -96,20 +98,37 @@ describe(renderError, () => {
     );
   });
 
-  it('points a reader at this project, on its own line', () => {
-    document.body.innerHTML = renderError({ message: 'Nope' });
+  it('asks for an issue at the URL it was given, on its own line', () => {
+    document.body.innerHTML = renderError({
+      message: 'Nope',
+      renderOptions: { issuesUrl: ISSUES_URL },
+    });
     expect(screen.getByTestId('report')).toHaveTextContent(
-      exactly('File an issue at https://tinyurl.com/github-stats-forge-bug'),
+      exactly(`File an issue at ${ISSUES_URL}`),
     );
   });
 
-  it('offers no report line for a failure that is not reportable', () => {
-    document.body.innerHTML = renderError({
-      message: 'Nope',
-      renderOptions: { reportable: false },
-    });
+  it('offers no report line without a URL', () => {
+    document.body.innerHTML = renderError({ message: 'Nope' });
     expect(screen.queryByTestId('report')).not.toBeInTheDocument();
   });
+
+  it.each([
+    { secondaryMessage: 'Again', issuesUrl: ISSUES_URL, height: 115, reportY: ['94'] },
+    { secondaryMessage: 'Again', issuesUrl: undefined, height: 97, reportY: [] },
+    { secondaryMessage: '', issuesUrl: ISSUES_URL, height: 97, reportY: ['76'] },
+    { secondaryMessage: '', issuesUrl: undefined, height: 79, reportY: [] },
+  ])(
+    'ends the card under its last line, with "$secondaryMessage" and issues at $issuesUrl',
+    ({ secondaryMessage, issuesUrl, height, reportY }) => {
+      draw(renderError({ message: 'Nope', secondaryMessage, renderOptions: { issuesUrl } }));
+
+      expect(document.querySelector('svg')).toHaveAttribute('height', String(height));
+      expect(document.querySelector('.error-bg')).toHaveAttribute('height', String(height - 1));
+      const reports = screen.queryAllByTestId('report');
+      expect(reports.map((line) => line.getAttribute('y'))).toStrictEqual(reportY);
+    },
+  );
 
   it("should follow the viewer's color scheme in the default theme", () => {
     draw(renderError({ message: 'Nope' }));
